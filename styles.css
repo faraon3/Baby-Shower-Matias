@@ -98,3 +98,8 @@ footer { text-align:center; color:#8a98a4; padding:20px 0 32px; font-size:.82rem
 .family-member .member-state { color:#64748b; font-size:.85rem; margin-left:auto; }
 .family-member .row-actions { display:flex; }
 .family-details[hidden] { display:none; }
+
+.stat { border:0; width:100%; text-align:left; cursor:pointer; font:inherit; transition:transform .15s, box-shadow .15s, background .15s; }
+.stat:hover { transform:translateY(-2px); box-shadow:0 4px 14px rgba(20,40,60,.10); }
+.stat.active { background:#dcebf2; outline:2px solid var(--blue-dark); }
+.stat:focus-visible { outline:2px solid var(--blue-dark); outline-offset:2px; }
