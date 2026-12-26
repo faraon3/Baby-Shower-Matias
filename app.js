@@ -193,7 +193,7 @@ function renderGuestRows() {
     return `
     <tr>
       <td><span class="editable-name" data-edit-guest="${g.id}" title="Doble clic para editar">${escapeHtml(g.nombre)}</span></td>
-      <td><span title="${virtual ? "Invitación virtual" : "Invitación presencial"}">${typeIcon} ${escapeHtml(inv.nombre_invitacion || "")}</span></td>
+      <td><span class="editable-name" data-edit-invitation="${inv.id || ""}" title="Doble clic para editar el nombre de la invitación">${typeIcon} ${escapeHtml(inv.nombre_invitacion || "")}</span></td>
       <td><span class="status ${escapeHtml(g.estado)}" title="${statusInfo[1]}">${statusInfo[0]}</span></td>
       <td><div class="row-actions">
         <button class="small-btn secondary icon-btn" title="Confirmar asistencia" aria-label="Confirmar asistencia" data-id="${g.id}" data-state="confirmado">✅</button>
@@ -211,6 +211,7 @@ function renderGuestRows() {
     catch { prompt("Copia este enlace:", url); }
   }));
   document.querySelectorAll("[data-edit-guest]").forEach(name => name.addEventListener("dblclick", () => editGuestName(name)));
+  document.querySelectorAll("[data-edit-invitation]").forEach(name => name.addEventListener("dblclick", () => editInvitationName(name)));
 }
 
 async function editGuestName(element) {
@@ -221,6 +222,15 @@ async function editGuestName(element) {
   const { error } = await supabase.from("invitados").update({ nombre: value.trim() }).eq("id", id);
   if (error) return alert("No se pudo guardar el nombre: " + error.message);
   await loadAdmin();
+}
+
+async function editInvitationName(element) {
+  const id = element.dataset.editInvitation;
+  if (!id) return;
+  const current = element.textContent.trim().replace(/^[💻🏠]\s*/, "");
+  const value = prompt("Modificar nombre de la invitación o familia:", current);
+  if (value === null || value.trim() === "" || value.trim() === current) return;
+  await updateInvitationName(id, value.trim());
 }
 
 async function updateInvitationName(id, name) {
