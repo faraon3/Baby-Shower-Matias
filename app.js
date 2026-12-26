@@ -157,8 +157,8 @@ async function loadAdmin() {
       <div class="table-wrap">
         <table><thead><tr><th>Persona</th><th>Invitación</th><th>Estado</th><th>Actualizar</th></tr></thead><tbody id="guest-rows"></tbody></table>
       </div>
-      <div class="toolbar"><h3>Enlaces de invitación (${invitations.length})</h3><input id="invite-search" type="search" placeholder="Buscar invitación…"></div>
-      <p class="muted">Cada enlace abre la invitación asociada a su código.</p>
+      <div class="toolbar"><h3>Editar nombres de invitación (${invitations.length})</h3><input id="invite-search" type="search" placeholder="Buscar invitación…"></div>
+      <p class="muted">Puedes corregir el nombre de una persona o familia y guardar el cambio. El enlace se copia desde la fila de cada invitado.</p>
       <div class="table-wrap"><table><thead><tr><th>Familia / invitación</th><th>Tipo</th><th>Estado</th><th>Enlace</th></tr></thead><tbody id="invitation-rows"></tbody></table></div>
       <div class="toolbar"><h3>Regalos sugeridos (${gifts.length})</h3></div>
       <div class="table-wrap"><table><thead><tr><th>Regalo</th><th>Estado</th></tr></thead><tbody>${gifts.map(g => `<tr><td>${escapeHtml(g.nombre)}</td><td>${escapeHtml(g.estado)}</td></tr>`).join("")}</tbody></table></div>
