@@ -235,13 +235,12 @@ async function editInvitationName(element) {
 
 async function updateInvitationName(id, name) {
   if (!name) return alert("El nombre de la invitación no puede quedar vacío.");
-  const { data, error } = await supabase.from("invitaciones")
-    .update({ nombre_invitacion: name })
-    .eq("id", id)
-    .select("id,nombre_invitacion")
-    .maybeSingle();
+  const { data, error } = await supabase.rpc("admin_renombrar_invitacion", {
+    p_id: String(id),
+    p_nombre: name
+  });
   if (error) return alert("No se pudo guardar el nombre de la invitación: " + error.message + (error.code ? " [" + error.code + "]" : ""));
-  if (!data) return alert("No se encontró la invitación para actualizar. Recarga el panel e inténtalo de nuevo.");
+  if (!data || data.success !== true) return alert(data?.message || "No se pudo actualizar la invitación.");
   await loadAdmin();
 }
 
