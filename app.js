@@ -248,18 +248,20 @@ async function loadAdmin() {
     await supabase.auth.signOut();
     return setError("No se pudo validar el acceso de administrador. " + detail);
   }
-  const [summaryResult, invitationsResult, guestsResult, giftsResult] = await Promise.all([
+  const [summaryResult, invitationsResult, guestsResult, giftsResult, giftReservationsResult] = await Promise.all([
     supabase.rpc("admin_resumen_evento"),
     supabase.from("invitaciones").select("id,nombre_invitacion,codigo,tipo,estado,telefono_whatsapp,estado_envio,fecha_envio").order("nombre_invitacion"),
     supabase.from("invitados").select("id,invitacion_id,nombre,estado,relacion").order("nombre"),
-    supabase.from("regalos").select("id,nombre,estado").order("nombre")
+    supabase.from("regalos").select("id,nombre,estado").order("nombre"),
+    supabase.rpc("admin_resumen_reservas_regalos")
   ]);
-  const fail = [summaryResult, invitationsResult, guestsResult, giftsResult].find(r => r.error);
+  const fail = [summaryResult, invitationsResult, guestsResult, giftsResult, giftReservationsResult].find(r => r.error);
   if (fail) return setError("No se pudieron cargar los datos del panel. " + (fail.error?.message || ""));
   const s = summaryResult.data || {};
   const invitations = invitationsResult.data || [];
   const guests = guestsResult.data || [];
   const gifts = giftsResult.data || [];
+  const giftReservations = giftReservationsResult.data?.reservas || [];
   const enviados = invitations.filter(i => i.estado_envio === "enviado").length;
   const pendientesEnvio = invitations.filter(i => i.estado_envio !== "enviado" && !!i.telefono_whatsapp).length;
   const sinTelefono = invitations.filter(i => !i.telefono_whatsapp).length;
@@ -313,6 +315,8 @@ async function loadAdmin() {
       </div>
       <div class="toolbar"><h3>Regalos sugeridos (${gifts.length})</h3></div>
       <div class="table-wrap" id="gifts-table"><table><thead><tr><th>Regalo</th><th>Estado</th></tr></thead><tbody>${gifts.map(g => `<tr><td>${escapeHtml(removeEmojis(g.nombre))}</td><td>${escapeHtml(g.estado)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="toolbar"><h3>Regalos reservados (${giftReservations.length})</h3></div>
+      <div class="table-wrap" id="gift-reservations-table"><table><thead><tr><th>Regalo</th><th>Familia / invitación</th><th>Fecha de selección</th></tr></thead><tbody>${giftReservations.map(r => `<tr><td>${escapeHtml(r.regalo)}</td><td>${escapeHtml(r.invitacion)}</td><td>${r.fecha ? escapeHtml(new Date(r.fecha).toLocaleString("es-CO")) : "—"}</td></tr>`).join("") || '<tr><td colspan="3">Todavía no hay regalos reservados.</td></tr>'}</tbody></table></div>
     </section>`;
   document.querySelector("#logout").addEventListener("click", async () => { await supabase.auth.signOut(); renderLogin(); });
   document.querySelector("#add-guest").addEventListener("click", addGuestFlow);
