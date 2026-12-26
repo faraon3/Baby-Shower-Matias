@@ -162,7 +162,6 @@ async function loadAdmin() {
       <div class="table-wrap"><table><thead><tr><th>Familia / invitación</th><th>Tipo</th><th>Estado</th><th>Enlace</th></tr></thead><tbody id="invitation-rows"></tbody></table></div>
       <div class="toolbar"><h3>Regalos sugeridos (${gifts.length})</h3></div>
       <div class="table-wrap"><table><thead><tr><th>Regalo</th><th>Estado</th></tr></thead><tbody>${gifts.map(g => `<tr><td>${escapeHtml(g.nombre)}</td><td>${escapeHtml(g.estado)}</td></tr>`).join("")}</tbody></table></div>
-      <p class="muted">Los enlaces personales se pueden copiar desde la lista de invitaciones en una siguiente etapa. Mantén esta página privada.</p>
     </section>`;
   document.querySelector("#logout").addEventListener("click", async () => { await supabase.auth.signOut(); renderLogin(); });
   document.querySelector("#search").addEventListener("input", renderGuestRows);
