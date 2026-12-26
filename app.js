@@ -162,9 +162,7 @@ async function loadAdmin() {
     </section>`;
   document.querySelector("#logout").addEventListener("click", async () => { await supabase.auth.signOut(); renderLogin(); });
   document.querySelector("#search").addEventListener("input", renderGuestRows);
-  document.querySelector("#invite-search").addEventListener("input", renderInvitationRows);
   renderGuestRows();
-  renderInvitationRows();
 }
 
 function renderInvitationRows() {
