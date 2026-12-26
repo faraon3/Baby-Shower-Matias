@@ -105,12 +105,10 @@ async function loadInvitation() {
         </div>
         <div class="countdown-card">
           <div class="section-kicker">CONFIRMA ANTES DEL 5 DE ENERO DE 2027</div>
-          <p>${deadlinePassed ? "El plazo para confirmar ha finalizado." : "Confirma la asistencia de cada integrante y guarda tus respuestas."}</p>
+          <p>${deadlinePassed ? "El plazo para confirmar ha finalizado." : "Tu respuesta se guardará automáticamente al elegir una opción."}</p>
           <div id="deadline-countdown" class="countdown-value"></div>
         </div>
         <div class="actions invitation-actions">
-          <button class="primary" id="save-responses" ${deadlinePassed || personas.length === 0 ? "disabled" : ""}>${deadlinePassed ? "Confirmaciones cerradas" : "Guardar respuestas"}</button>
-          <a class="button secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(eventAddress)}">Cómo llegar</a>
           <a class="button secondary" href="#regalos">Ver lista de regalos</a>
         </div>
         ${deadlinePassed ? '<div class="notice">El plazo de confirmación terminó el 5 de enero. ¡Gracias por tu cariño y por ser parte de esta dulce espera!</div>' : ""}
@@ -119,9 +117,12 @@ async function loadInvitation() {
       </div>
     </section>`;
   if (!deadlinePassed) startDeadlineCountdown();
-  const saveButton = document.querySelector("#save-responses");
-  if (!deadlinePassed && saveButton) saveButton.addEventListener("click", saveInvitationResponses);
-  document.querySelectorAll(".guest-choice").forEach(button => button.addEventListener("click", () => { const row = button.closest(".guest-response"); row.querySelectorAll(".guest-choice").forEach(choice => choice.classList.remove("is-selected")); button.classList.add("is-selected"); }));
+  document.querySelectorAll(".guest-choice").forEach(button => button.addEventListener("click", async () => {
+    const row = button.closest(".guest-response");
+    row.querySelectorAll(".guest-choice").forEach(choice => choice.classList.remove("is-selected"));
+    button.classList.add("is-selected");
+    await saveInvitationResponses();
+  }));
 }
 
 async function loadGiftCatalog() {
@@ -243,23 +244,20 @@ async function saveInvitationResponses() {
     feedback.innerHTML = '<div class="error">No encontramos integrantes para actualizar.</div>';
     return;
   }
-  button.disabled = true;
-  button.textContent = "Guardando…";
+  if (button) { button.disabled = true; button.textContent = "Guardando…"; }
   const { data, error } = await supabase.rpc("guardar_respuestas_invitacion", {
     p_codigo: code,
     p_respuestas: respuestas
   });
   if (error || !data?.success) {
-    button.disabled = false;
-    button.textContent = "Guardar respuestas";
+    if (button) { button.disabled = false; button.textContent = "Guardar respuestas"; }
     const errorMessage = data?.mensaje || error?.message || "No pudimos guardar las respuestas. Inténtalo nuevamente.";
     feedback.innerHTML = '<div class="error">' + escapeHtml(errorMessage) + '</div>';
     return;
   }
   const chosen = respuestas.every(r => r.estado === "confirmado");
   feedback.innerHTML = '<div class="rsvp-success"><span class="rsvp-success-icon">♡</span><strong>' + (chosen ? '¡Qué alegría que nos acompañes!' : '¡Gracias por avisarnos!') + '</strong><span>' + (chosen ? 'Estamos felices de compartir este día contigo.' : 'Te enviaremos todo nuestro cariño ese día.') + '</span></div>';
-  button.textContent = "¡Respuesta guardada!";
-  button.classList.add("rsvp-saved");
+  if (button) { button.textContent = "¡Respuesta guardada!"; button.classList.add("rsvp-saved"); }
   const celebration = document.createElement("div");
   celebration.className = "rsvp-celebration";
   celebration.setAttribute("aria-hidden", "true");
