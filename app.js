@@ -245,7 +245,7 @@ async function loadAdmin() {
           <span><strong>${sinTelefono}</strong> sin teléfono</span>
         </div>
       </section>
-      <div class="toolbar"><h3>Personas invitadas</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="add-guest" type="button">＋ Agregar invitado</button><input id="search" type="search" placeholder="Buscar persona o familia…"></div></div>
+      <div class="toolbar"><h3>Personas invitadas</h3><div class="admin-toolbar-actions"><button class="secondary" id="export-attendance" type="button">Descargar informe CSV</button><button class="primary" id="add-guest" type="button">＋ Agregar invitado</button><input id="search" type="search" placeholder="Buscar persona o familia…"></div></div>
       <div class="table-wrap">
         <table><thead><tr><th>Familia / invitación</th><th>Integrantes</th><th>Asistencia</th><th>WhatsApp</th><th>Envío</th><th>Enlace</th><th>Gestionar</th></tr></thead><tbody id="guest-rows"></tbody></table>
       </div>
@@ -254,6 +254,7 @@ async function loadAdmin() {
     </section>`;
   document.querySelector("#logout").addEventListener("click", async () => { await supabase.auth.signOut(); renderLogin(); });
   document.querySelector("#add-guest").addEventListener("click", addGuestFlow);
+  document.querySelector("#export-attendance").addEventListener("click", exportAttendanceCsv);
   document.querySelector("#search").addEventListener("input", renderGuestRows);
   document.querySelectorAll("[data-filter]").forEach(card => card.addEventListener("click", () => {
     const filter = card.dataset.filter;
@@ -263,6 +264,43 @@ async function loadAdmin() {
     renderGuestRows();
   }));
   renderGuestRows();
+}
+
+
+function exportAttendanceCsv() {
+  const { invitations, guests } = window.__matiasAdmin || {};
+  if (!Array.isArray(guests) || !guests.length) {
+    return alert("No hay personas invitadas para exportar.");
+  }
+  const invitationMap = new Map((invitations || []).map(item => [String(item.id), item]));
+  const rows = [
+    ["Familia / invitación", "Nombre de la persona", "Tipo", "Asistencia", "Teléfono WhatsApp", "Estado de envío", "Enlace personalizado"]
+  ];
+  guests.forEach(person => {
+    const invitation = invitationMap.get(String(person.invitacion_id)) || {};
+    const state = person.estado === "confirmado" ? "Confirmado" :
+      person.estado === "no_asiste" ? "No asistirá" : "Pendiente";
+    rows.push([
+      invitation.nombre_invitacion || "",
+      person.nombre || "",
+      invitation.tipo || "",
+      state,
+      invitation.telefono_whatsapp || "",
+      invitation.estado_envio === "enviado" ? "Enviado" : "Pendiente",
+      invitation.codigo ? invitationUrl(invitation) : ""
+    ]);
+  });
+  const csvCell = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
+  const csv = "\uFEFF" + rows.map(row => row.map(csvCell).join(";")).join("\r\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = "Asistencia_Baby_Shower_Matias.csv";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
 }
 
 function renderInvitationRows() {
