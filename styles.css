@@ -331,3 +331,114 @@ button:disabled { opacity:.42; cursor:not-allowed; }
 @media (min-width:701px) {
   .table-wrap table { min-width:850px; }
 }
+
+
+/* Nueva dirección visual: aventura de pequeño explorador */
+body {
+  color:#17324d;
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(255,255,255,.95) 0 5%,transparent 5.5%),
+    radial-gradient(ellipse at 88% 16%,rgba(255,255,255,.88) 0 6%,transparent 6.5%),
+    radial-gradient(ellipse at 8% 88%,rgba(255,255,255,.82) 0 7%,transparent 7.5%),
+    linear-gradient(145deg,#dceef7 0%,#edf5f4 46%,#f7f0df 100%);
+  background-attachment:fixed;
+}
+.invitation-premium {
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 25px 70px rgba(22,54,79,.17);
+  background:#fffdf7;
+}
+.invitation-premium .invite-hero {
+  color:#fff;
+  background:
+    radial-gradient(circle at 12% 18%,rgba(255,255,255,.12) 0 3px,transparent 4px),
+    radial-gradient(circle at 86% 24%,rgba(255,255,255,.15) 0 4px,transparent 5px),
+    radial-gradient(ellipse at 50% 110%,rgba(43,161,169,.32),transparent 48%),
+    linear-gradient(135deg,#123451 0%,#1c5274 48%,#267c91 100%);
+  padding:56px 30px 42px;
+}
+.invitation-premium .invite-hero:before,
+.invitation-premium .invite-hero:after {
+  width:190px;height:190px;border:1px dashed rgba(255,255,255,.22);
+  box-shadow:0 0 0 14px rgba(255,255,255,.035);
+}
+.invitation-premium .eyebrow {
+  color:#143c58;background:#f2d28b;
+  border-radius:999px;padding:9px 16px;letter-spacing:.14em;
+  box-shadow:0 5px 15px rgba(0,0,0,.12);
+}
+.invitation-premium .bear-mark {
+  width:112px;height:112px;margin:26px auto 17px;
+  background:linear-gradient(145deg,#fff7df,#e8c77d);
+  border:5px solid rgba(255,255,255,.9);
+  box-shadow:0 12px 28px rgba(0,0,0,.22),inset 0 -6px 10px rgba(119,83,33,.12);
+  position:relative;
+}
+.invitation-premium .bear-mark:after {
+  content:"★";position:absolute;right:-10px;bottom:0;
+  width:34px;height:34px;display:grid;place-items:center;
+  color:#143c58;background:#f2d28b;border:3px solid #fff;
+  border-radius:50%;font-size:1rem;
+}
+.invitation-premium .invite-hero h1 {
+  color:#fff;font-family:Inter,ui-sans-serif,system-ui,sans-serif;
+  font-weight:750;letter-spacing:-.035em;
+  text-shadow:0 3px 16px rgba(0,0,0,.12);
+}
+.invitation-premium .baby-name {
+  max-width:620px;margin:12px auto 8px;
+  color:#f4d58f;
+  background:none;-webkit-text-fill-color:initial;
+  font-size:clamp(2.7rem,8.5vw,4.7rem);
+  line-height:1.03;letter-spacing:-.045em;
+  text-shadow:0 4px 0 rgba(8,35,54,.22);
+  overflow-wrap:anywhere;
+}
+.invitation-premium .script-line {
+  color:#d9edf1;font-family:Inter,ui-sans-serif,system-ui,sans-serif;
+  font-style:normal;font-size:.96rem;font-weight:600;letter-spacing:.03em;
+}
+.invitation-premium .invite-hero h1:not(.baby-name) {font-size:clamp(1.9rem,5vw,2.8rem);}
+.hero-flourish {color:#f2d28b;letter-spacing:.7em;}
+.floating-star {color:#f4d58f;text-shadow:0 0 12px rgba(255,255,255,.3);}
+.star-two {color:#9ed9df;}
+.invitation-premium .invite-body {
+  background:linear-gradient(180deg,#fffdf7,#fff 42%,#f8fbfa);
+}
+.welcome {color:#1c6680;font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-weight:750;}
+.invitation-message {color:#4b6171;}
+.invitation-premium .info {
+  background:linear-gradient(145deg,#eef6f7,#f7f4e9);
+  border:1px solid #dce9e8;border-radius:16px;
+}
+.invitation-premium .info:nth-child(2) {background:linear-gradient(145deg,#e8f2f8,#f2f7f5);border-color:#d8e7ed;}
+.invitation-premium .info:nth-child(3) {background:linear-gradient(145deg,#fbf3df,#f8f8f1);border-color:#eee2c4;}
+.invitation-premium .info small,.section-kicker {color:#28788b;}
+.invitation-premium .info strong {color:#173f5c;}
+.invitation-premium .info span {color:#587486;}
+.guest-list {
+  background:linear-gradient(135deg,#edf5f5,#f8f4e8);
+  border:1px solid #dce9e7;
+}
+.guest-list li {color:#244b64;border-color:#d8e5e4;}
+.guest-list li>span {color:#d19c3e;}
+.guest-list li small {color:#53788b;}
+.countdown-card {
+  background:linear-gradient(135deg,#e7f2f5,#f9f1df);
+  border:1px solid #d7e7e9;
+}
+.countdown-card .section-kicker {color:#1d7186;}
+.countdown-value {color:#174b6b;font-weight:800;}
+.invitation-actions .primary {
+  background:linear-gradient(100deg,#174b6b,#187e8b);
+  box-shadow:0 9px 22px rgba(23,75,107,.22);
+}
+.invitation-actions .primary:before {animation:none;}
+.invitation-actions .secondary {
+  color:#174b6b;background:#f2e4bd;border:1px solid #e6d39d;
+}
+.closing-note {color:#52788a;}
+@media (max-width:580px) {
+  .invitation-premium .invite-hero {padding:44px 18px 34px;}
+  .invitation-premium .baby-name {font-size:clamp(2.45rem,11vw,3.7rem);line-height:1.05;}
+}
