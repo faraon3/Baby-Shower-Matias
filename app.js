@@ -157,13 +157,32 @@ async function loadAdmin() {
       <div class="table-wrap">
         <table><thead><tr><th>Persona</th><th>Invitación</th><th>Estado</th><th>Actualizar</th></tr></thead><tbody id="guest-rows"></tbody></table>
       </div>
+      <div class="toolbar"><h3>Enlaces de invitación (${invitations.length})</h3><input id="invite-search" type="search" placeholder="Buscar invitación…"></div>
+      <p class="muted">Cada enlace abre la invitación asociada a su código.</p>
+      <div class="table-wrap"><table><thead><tr><th>Familia / invitación</th><th>Tipo</th><th>Estado</th><th>Enlace</th></tr></thead><tbody id="invitation-rows"></tbody></table></div>
       <div class="toolbar"><h3>Regalos sugeridos (${gifts.length})</h3></div>
       <div class="table-wrap"><table><thead><tr><th>Regalo</th><th>Estado</th></tr></thead><tbody>${gifts.map(g => `<tr><td>${escapeHtml(g.nombre)}</td><td>${escapeHtml(g.estado)}</td></tr>`).join("")}</tbody></table></div>
       <p class="muted">Los enlaces personales se pueden copiar desde la lista de invitaciones en una siguiente etapa. Mantén esta página privada.</p>
     </section>`;
   document.querySelector("#logout").addEventListener("click", async () => { await supabase.auth.signOut(); renderLogin(); });
   document.querySelector("#search").addEventListener("input", renderGuestRows);
+  document.querySelector("#invite-search").addEventListener("input", renderInvitationRows);
   renderGuestRows();
+  renderInvitationRows();
+}
+
+function renderInvitationRows() {
+  const { invitations } = window.__matiasAdmin;
+  const q = document.querySelector("#invite-search").value.toLowerCase();
+  const rows = invitations.filter(i => (i.nombre_invitacion || "").toLowerCase().includes(q));
+  document.querySelector("#invitation-rows").innerHTML = rows.map(i => {
+    const url = location.origin + location.pathname + "?codigo=" + encodeURIComponent(i.codigo || "");
+    return "<tr><td>" + escapeHtml(i.nombre_invitacion || "Sin nombre") + "</td><td>" + escapeHtml(i.tipo || "—") + "</td><td>" + escapeHtml(i.estado || "pendiente") + "</td><td><button class=\"small-btn secondary\" data-copy-url=\"" + escapeHtml(url) + "\" " + (i.codigo ? "" : "disabled") + ">Copiar enlace</button></td></tr>";
+  }).join("");
+  document.querySelectorAll("[data-copy-url]").forEach(button => button.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(button.dataset.copyUrl); button.textContent = "¡Copiado!"; }
+    catch { prompt("Copia este enlace:", button.dataset.copyUrl); }
+  }));
 }
 
 function renderGuestRows() {
