@@ -256,8 +256,22 @@ async function saveInvitationResponses() {
     feedback.innerHTML = '<div class="error">' + escapeHtml(errorMessage) + '</div>';
     return;
   }
-  feedback.innerHTML = '<div class="notice">¡Gracias! Las respuestas de tu familia se guardaron correctamente.</div>';
-  await loadInvitation();
+  const chosen = respuestas.every(r => r.estado === "confirmado");
+  feedback.innerHTML = '<div class="rsvp-success"><span class="rsvp-success-icon">♡</span><strong>' + (chosen ? '¡Qué alegría que nos acompañes!' : '¡Gracias por avisarnos!') + '</strong><span>' + (chosen ? 'Estamos felices de compartir este día contigo.' : 'Te enviaremos todo nuestro cariño ese día.') + '</span></div>';
+  button.textContent = "¡Respuesta guardada!";
+  button.classList.add("rsvp-saved");
+  const celebration = document.createElement("div");
+  celebration.className = "rsvp-celebration";
+  celebration.setAttribute("aria-hidden", "true");
+  ["♡","✦","🧸","♡","✧","💙","♡","✦","🧸","♡","✧","💙"].forEach((symbol, index) => {
+    const piece = document.createElement("span");
+    piece.textContent = symbol;
+    piece.style.left = (5 + index * 8) + "%";
+    piece.style.animationDelay = (index * 55) + "ms";
+    celebration.appendChild(piece);
+  });
+  document.body.appendChild(celebration);
+  window.setTimeout(() => { celebration.remove(); loadInvitation(); }, 2100);
 }
 
 function renderLogin() {
