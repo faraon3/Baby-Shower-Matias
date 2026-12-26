@@ -68,18 +68,18 @@ async function loadInvitation() {
         <div class="event-grid">
           <div class="info"><small>✧ CUÁNDO</small><strong>${escapeHtml(prettyDate(evento.fecha || "2027-01-16"))}</strong><span>3:00 p. m.</span></div>
           <div class="info"><small>✧ DÓNDE</small><strong>Casas del Prado</strong><span>Salón comunal · Bogotá</span></div>
-          <div class="info address-info" style="grid-column:1/-1"><small>Dirección</small><strong class="address">${escapeHtml(eventAddress)}</strong></div>
+          <div class="info address-info" style="grid-column:1/-1"><small>Dirección del evento</small><strong class="address">${escapeHtml(eventAddress)}</strong><div class="map-actions"><a class="map-link google" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(eventAddress)}">Google Maps</a><a class="map-link waze" target="_blank" rel="noopener" href="https://waze.com/ul?q=${encodeURIComponent(eventAddress)}&navigate=yes">Waze</a></div></div>
         </div>
         <div class="guest-list">
           <div class="section-kicker">PERSONAS INVITADAS · CONFIRMA UNA POR UNA</div>
           <p class="muted">Puedes responder por todos los integrantes de tu familia. Cualquier adulto con este enlace podrá consultar y actualizar estas respuestas.</p>
           <div class="guest-response-list">
-            ${personas.map(p => `<label class="guest-response"><span class="guest-response-name">${escapeHtml(removeEmojis(p.nombre))}</span><select class="guest-response-select" data-person-id="${escapeHtml(p.id)}" ${deadlinePassed ? "disabled" : ""}><option value="pendiente" ${(p.estado || "pendiente") === "pendiente" ? "selected" : ""}>Pendiente</option><option value="confirmado" ${p.estado === "confirmado" ? "selected" : ""}>Asistirá</option><option value="no_asiste" ${p.estado === "no_asiste" ? "selected" : ""}>No asistirá</option></select></label>`).join("")}
+            ${personas.map(p => `<div class="guest-response"><span class="guest-response-name">${escapeHtml(removeEmojis(p.nombre))}</span><div class="guest-choice-group" role="group" aria-label="Confirmación de ${escapeHtml(removeEmojis(p.nombre))}"><button type="button" class="guest-choice attend ${p.estado === "confirmado" ? "is-selected" : ""}" data-person-id="${escapeHtml(p.id)}" data-state="confirmado" ${deadlinePassed ? "disabled" : ""}>Sí, asistiré</button><button type="button" class="guest-choice decline ${p.estado === "no_asiste" ? "is-selected" : ""}" data-person-id="${escapeHtml(p.id)}" data-state="no_asiste" ${deadlinePassed ? "disabled" : ""}>No podré asistir</button></div></div>`).join("")}
           </div>
         </div>
         <div class="countdown-card">
           <div class="section-kicker">CONFIRMA ANTES DEL 5 DE ENERO DE 2027</div>
-          <p>${deadlinePassed ? "El plazo para confirmar ha finalizado." : "Selecciona la respuesta de cada integrante y guarda los cambios."}</p>
+          <p>${deadlinePassed ? "El plazo para confirmar ha finalizado." : "Confirma la asistencia de cada integrante y guarda tus respuestas."}</p>
           <div id="deadline-countdown" class="countdown-value"></div>
         </div>
         <div class="actions invitation-actions">
@@ -95,6 +95,7 @@ async function loadInvitation() {
   if (!deadlinePassed) startDeadlineCountdown();
   const saveButton = document.querySelector("#save-responses");
   if (!deadlinePassed && saveButton) saveButton.addEventListener("click", saveInvitationResponses);
+  document.querySelectorAll(".guest-choice").forEach(button => button.addEventListener("click", () => { const row = button.closest(".guest-response"); row.querySelectorAll(".guest-choice").forEach(choice => choice.classList.remove("is-selected")); button.classList.add("is-selected"); }));
 }
 
 async function loadGiftCatalog() {
@@ -191,11 +192,8 @@ function startDeadlineCountdown() {
 async function saveInvitationResponses() {
   const button = document.querySelector("#save-responses");
   const feedback = document.querySelector("#feedback");
-  const selects = [...document.querySelectorAll(".guest-response-select")];
-  const respuestas = selects.map(select => ({
-    id: select.dataset.personId,
-    estado: select.value
-  }));
+  const rows = [...document.querySelectorAll(".guest-response")];
+  const respuestas = rows.map(row => { const selected = row.querySelector(".guest-choice.is-selected"); return { id: row.querySelector(".guest-choice")?.dataset.personId, estado: selected?.dataset.state || "pendiente" }; });
   if (!respuestas.length) {
     feedback.innerHTML = '<div class="error">No encontramos integrantes para actualizar.</div>';
     return;
