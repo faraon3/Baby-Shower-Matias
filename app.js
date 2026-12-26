@@ -99,10 +99,13 @@ function startDeadlineCountdown() {
     const days = Math.floor(remaining / 86400000);
     const hours = Math.floor((remaining % 86400000) / 3600000);
     const minutes = Math.floor((remaining % 3600000) / 60000);
-    node.textContent = remaining === 0 ? "Plazo finalizado" : days + " días · " + hours + " horas · " + minutes + " minutos";
+    const seconds = Math.floor((remaining % 60000) / 1000);
+    node.textContent = remaining === 0
+      ? "Plazo finalizado"
+      : days + " días · " + hours + " horas · " + minutes + " minutos · " + seconds + " segundos";
   };
   update();
-  window.setInterval(update, 60000);
+  window.setInterval(update, 1000);
 }
 
 async function confirmInvitation() {
