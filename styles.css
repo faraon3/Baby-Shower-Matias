@@ -885,3 +885,44 @@ body {
  .panel-card .gift-admin-table th:nth-child(6),.panel-card .gift-admin-table td:nth-child(6){width:31%!important}
  .panel-card .gift-row-actions .small-btn{font-size:.57rem;padding:4px 5px}
 }
+
+/* Fotografías de regalos: marco uniforme, imagen completa y carrusel */
+.gift-image-wrap{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  width:100%;aspect-ratio:4/3;min-height:190px;max-height:270px;
+  overflow:hidden;background:#f7f7f4;padding:10px;
+}
+.gift-image-wrap .gift-carousel-image{
+  display:block;width:100%;height:100%;max-width:100%;max-height:100%;
+  object-fit:contain;object-position:center center;border-radius:8px;
+}
+.gift-image-wrap .gift-status{z-index:3;left:9px;bottom:9px}
+.gift-carousel-arrow{
+  position:absolute;z-index:4;top:50%;transform:translateY(-50%);
+  display:grid;place-items:center;width:34px;height:42px;padding:0;
+  border:1px solid #ffffffaa;border-radius:10px;background:#ffffffd9;
+  color:#244b64;font-size:1.65rem;line-height:1;box-shadow:0 2px 10px #17324d22;
+}
+.gift-carousel-arrow.prev{left:8px}.gift-carousel-arrow.next{right:8px}
+.gift-carousel-count{
+  position:absolute;z-index:4;right:9px;bottom:9px;
+  padding:4px 7px;border-radius:20px;background:#ffffffdf;
+  color:#36566a;font-size:.65rem;font-weight:750;
+}
+.gift-carousel-dots{
+  position:absolute;z-index:4;left:50%;bottom:13px;transform:translateX(-50%);
+  display:flex;align-items:center;gap:5px;max-width:45%;overflow:hidden;
+}
+.gift-carousel-dots button{
+  width:7px;height:7px;min-width:7px;min-height:7px;padding:0;border-radius:50%;
+  background:#aab9bf;border:0;box-shadow:0 1px 3px #0002;
+}
+.gift-carousel-dots button.active{background:#2e7894;transform:scale(1.25)}
+.gift-image-wrap:has(.gift-carousel-dots) .gift-status{bottom:35px}
+.gift-image-wrap:has(.gift-carousel-dots) .gift-carousel-count{bottom:9px}
+.gift-image-placeholder{display:grid;place-items:center;width:100%;height:100%;font-size:3rem}
+@media(max-width:760px){
+ .gift-image-wrap{min-height:175px;max-height:230px;padding:8px}
+ .gift-carousel-arrow{width:30px;height:36px;font-size:1.4rem}
+}
+@media(max-width:430px){.gift-image-wrap{aspect-ratio:4/3;min-height:190px;max-height:260px}}
