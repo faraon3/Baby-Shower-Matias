@@ -86,3 +86,15 @@ footer { text-align:center; color:#8a98a4; padding:20px 0 32px; font-size:.82rem
   th, td { padding: 10px 9px; }
   .row-actions { gap: 4px; }
 }
+
+
+/* Vista compacta agrupada por invitación/familia */
+.family-summary td { vertical-align: middle; }
+.family-summary .group-count { display:block; margin-top:4px; color:#718096; font-size:.78rem; }
+.family-summary .status.parcial { background:#fff4dc; color:#8a5a00; }
+.family-details td { background:#f7fafc; padding:12px 16px; }
+.family-details-inner { display:grid; gap:10px; }
+.family-member { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:9px 0; border-top:1px solid #e2e8f0; }
+.family-member .member-state { color:#64748b; font-size:.85rem; margin-left:auto; }
+.family-member .row-actions { display:flex; }
+.family-details[hidden] { display:none; }
