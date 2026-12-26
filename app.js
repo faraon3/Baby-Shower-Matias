@@ -140,6 +140,7 @@ async function loadGiftCatalog() {
         <p class="section-kicker">BABY SHOWER DE MATÍAS</p>
         <h2>Lista de regalos</h2>
         <p class="muted">Puedes elegir varios productos diferentes, una unidad de cada producto por familia. Las cantidades se actualizan automáticamente cuando alguien reserva.</p>
+        <div class="gift-note"><span class="gift-note-heart" aria-hidden="true">♡</span><p>Si no encuentras aquí algo que te gustaría regalarle a Matías, ¡no te preocupes! Puedes traer con todo cariño lo que desees o aquello que creas que le pueda ser útil. Cada detalle será recibido con muchísima alegría. Y recuerda: lo más importante para nosotros es compartir contigo este momento tan especial. 💙</p></div>
         <a class="button secondary" href="./?codigo=${encodeURIComponent(code)}">Volver a mi invitación</a>
       </div>
       <div class="gift-my-selections">
