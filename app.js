@@ -47,34 +47,62 @@ async function loadInvitation() {
   const evento = data.evento || {};
   const personas = Array.isArray(data.personas) ? data.personas : [];
   const allConfirmed = personas.length > 0 && personas.every(p => p.estado === "confirmado");
+  const bogotaDate = new Intl.DateTimeFormat("en-CA", { timeZone:"America/Bogota", year:"numeric", month:"2-digit", day:"2-digit" }).format(new Date());
+  const deadlinePassed = bogotaDate > "2027-01-05";
+  const greetingName = inv.nombre_invitacion || inv.nombre || "familia";
+  const eventAddress = evento.direccion || "Casas del Prado, calle 168 # 65-50, Bogotá";
   app.innerHTML = `
-    <section class="invite-card">
+    <section class="invite-card invitation-premium">
       <div class="invite-hero">
-        <div class="eyebrow">Estás cordialmente invitado</div>
+        <div class="floating-star star-one">✦</div><div class="floating-star star-two">✧</div>
+        <div class="eyebrow">Una dulce espera · Una alegría para compartir</div>
         <div class="bear-mark" aria-hidden="true">🧸</div>
-        <h1>Baby Shower</h1>
-        <div class="subtitle">Para celebrar la llegada de</div>
-        <h1>${escapeHtml(evento.bebe || "Matías")}</h1>
-        <p class="muted">¡Nos llena de alegría compartir este momento contigo!</p>
+        <p class="script-line">Con mucha ilusión te invitamos a celebrar…</p>
+        <h1>La llegada de</h1>
+        <h1 class="baby-name">${escapeHtml(evento.bebe || "Matías")}</h1>
+        <div class="hero-flourish">♡ · ✦ · ♡</div>
       </div>
       <div class="invite-body">
-        <h2>Hola, ${escapeHtml(inv.nombre || "familia")} </h2>
+        <p class="welcome">Querida ${escapeHtml(greetingName)},</p>
+        <p class="invitation-message">Hay momentos que se esperan con el corazón lleno de amor. Muy pronto llegará nuestro pequeño Matías y queremos compartir contigo la alegría de esta nueva aventura. Tu compañía hará que este día sea aún más especial. Nos encantará abrazarte y celebrar juntos su llegada.</p>
         <div class="event-grid">
-          <div class="info"><small>Fecha</small><strong>${escapeHtml(prettyDate(evento.fecha))}</strong></div>
-          <div class="info"><small>Hora</small><strong>${escapeHtml(String(evento.hora || "15:00").slice(0,5))}</strong></div>
-          <div class="info" style="grid-column:1/-1"><small>Lugar</small><strong class="address">${escapeHtml(evento.direccion || "")}</strong></div>
+          <div class="info"><small>✧ CUÁNDO</small><strong>${escapeHtml(prettyDate(evento.fecha || "2027-01-16"))}</strong><span>3:00 p. m.</span></div>
+          <div class="info"><small>✧ DÓNDE</small><strong>Casas del Prado</strong><span>Salón comunal · Bogotá</span></div>
+          <div class="info address-info" style="grid-column:1/-1"><small>Dirección</small><strong class="address">${escapeHtml(eventAddress)}</strong></div>
         </div>
-        <p class="muted">Personas incluidas en esta invitación:</p>
-        <ul>${personas.map(p => `<li>${escapeHtml(p.nombre)} — ${escapeHtml(p.estado)}</li>`).join("")}</ul>
-        ${inv.mensaje ? '<p>' + escapeHtml(inv.mensaje) + '</p>' : ""}
-        <div class="actions">
-          <button class="primary" id="confirm" ${allConfirmed ? "disabled" : ""}>${allConfirmed ? "Asistencia confirmada" : "Confirmar asistencia"}</button>
-          <a class="button secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(evento.direccion || "Casas del Prado Bogotá")}">Cómo llegar</a>
+        <div class="guest-list"><div class="section-kicker">HEMOS RESERVADO ESTE MOMENTO PARA</div><ul>${personas.map(p => `<li><span>♡</span>${escapeHtml(removeEmojis(p.nombre))}<small>${escapeHtml(p.estado || "pendiente")}</small></li>`).join("")}</ul></div>
+        <div class="countdown-card">
+          <div class="section-kicker">CONFIRMA ANTES DEL 5 DE ENERO DE 2027</div>
+          <p>${deadlinePassed ? "El plazo para confirmar ha finalizado." : "Nos ayudaría mucho saber si podemos contar contigo."}</p>
+          <div id="deadline-countdown" class="countdown-value"></div>
         </div>
+        <div class="actions invitation-actions">
+          <button class="primary" id="confirm" ${allConfirmed || deadlinePassed ? "disabled" : ""}>${allConfirmed ? "✓ Asistencia confirmada" : deadlinePassed ? "Confirmaciones cerradas" : "Confirmar asistencia"}</button>
+          <a class="button secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(eventAddress)}">Cómo llegar</a>
+        </div>
+        ${deadlinePassed ? '<div class="notice">El plazo de confirmación terminó el 5 de enero. ¡Gracias por tu cariño y por ser parte de esta dulce espera!</div>' : ""}
         <div id="feedback" aria-live="polite"></div>
+        <p class="closing-note">Con todo nuestro cariño,<br><strong>La familia de Matías</strong> ♡</p>
       </div>
     </section>`;
-  document.querySelector("#confirm").addEventListener("click", confirmInvitation);
+  if (!deadlinePassed) startDeadlineCountdown();
+  const confirmButton = document.querySelector("#confirm");
+  if (!deadlinePassed && !allConfirmed) confirmButton.addEventListener("click", confirmInvitation);
+}
+
+function startDeadlineCountdown() {
+  const target = new Date("2027-01-06T05:00:00Z").getTime(); // 5 de enero, 11:59 p. m. en Bogotá
+  const node = document.querySelector("#deadline-countdown");
+  if (!node) return;
+  const update = () => {
+    const remaining = Math.max(0, target - Date.now());
+    const days = Math.floor(remaining / 86400000);
+    const hours = Math.floor((remaining % 86400000) / 3600000);
+    const minutes = Math.floor((remaining % 3600000) / 60000);
+    node.textContent = remaining === 0 ? "Plazo finalizado" : days + " días · " + hours + " horas · " + minutes + " minutos";
+  };
+  update();
+  window.setInterval(update, 60000);
 }
 
 async function confirmInvitation() {
