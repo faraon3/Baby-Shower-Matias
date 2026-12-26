@@ -160,7 +160,7 @@ async function loadAdmin() {
         <button class="stat" type="button" data-filter="virtual"><strong>${Number(s.invitaciones_virtuales || 0)}</strong><span>Invitaciones virtuales</span></button>
         <button class="stat" type="button" data-filter="regalos"><strong>${Number(s.total_regalos || 0)}</strong><span>Regalos</span></button>
       </div>
-      <div class="toolbar"><h3>Personas invitadas</h3><input id="search" type="search" placeholder="Buscar persona o familia…"></div>
+      <div class="toolbar"><h3>Personas invitadas</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="add-guest" type="button">＋ Agregar invitado</button><input id="search" type="search" placeholder="Buscar persona o familia…"></div></div>
       <div class="table-wrap">
         <table><thead><tr><th>Familia / invitación</th><th>Integrantes</th><th>Asistencia</th><th>Enlace</th><th>Gestionar</th></tr></thead><tbody id="guest-rows"></tbody></table>
       </div>
@@ -168,6 +168,7 @@ async function loadAdmin() {
       <div class="table-wrap" id="gifts-table"><table><thead><tr><th>Regalo</th><th>Estado</th></tr></thead><tbody>${gifts.map(g => `<tr><td>${escapeHtml(removeEmojis(g.nombre))}</td><td>${escapeHtml(g.estado)}</td></tr>`).join("")}</tbody></table></div>
     </section>`;
   document.querySelector("#logout").addEventListener("click", async () => { await supabase.auth.signOut(); renderLogin(); });
+  document.querySelector("#add-guest").addEventListener("click", addGuestFlow);
   document.querySelector("#search").addEventListener("input", renderGuestRows);
   document.querySelectorAll("[data-filter]").forEach(card => card.addEventListener("click", () => {
     const filter = card.dataset.filter;
@@ -350,6 +351,63 @@ async function updateGuest(id, state) {
   const { error } = await supabase.from("invitados").update({ estado: state }).eq("id", id);
   if (error) return alert("No se pudo actualizar la asistencia: " + error.message);
   await loadAdmin();
+}
+
+
+async function addGuestFlow() {
+  const groupNameInput = prompt("Nombre de la invitación (persona, pareja o familia):");
+  if (groupNameInput === null) return;
+  const groupName = removeEmojis(groupNameInput);
+  if (!groupName) return alert("Debes escribir el nombre de la invitación.");
+
+  const mainInput = prompt("Nombre del invitado principal:");
+  if (mainInput === null) return;
+  const mainName = removeEmojis(mainInput);
+  if (!mainName) return alert("Debes escribir al menos un invitado.");
+
+  const companionsInput = prompt("Nombres de acompañantes (pareja e hijos), separados por comas. Si no tiene, deja vacío:");
+  if (companionsInput === null) return;
+  const companions = companionsInput.split(",").map(removeEmojis).filter(Boolean);
+
+  const typeInput = prompt("Tipo de invitación: escribe PRESENCIAL o VIRTUAL.", "PRESENCIAL");
+  if (typeInput === null) return;
+  const type = typeInput.trim().toLowerCase().startsWith("v") ? "virtual" : "presencial";
+
+  const people = [mainName, ...companions];
+  const confirmText = "Se creará: " + groupName + "\n" + people.length + " integrante(s):\n• " + people.join("\n• ") + "\nTipo: " + type + "\n\n¿Continuar?";
+  if (!confirm(confirmText)) return;
+
+  const code = "MAT" + crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
+  const { data: invitation, error: invitationError } = await supabase
+    .from("invitaciones")
+    .insert({
+      nombre_invitacion: groupName,
+      codigo: code,
+      tipo: type,
+      estado: "pendiente"
+    })
+    .select("id,codigo")
+    .single();
+
+  if (invitationError || !invitation) {
+    return alert("No se pudo crear la invitación: " + (invitationError?.message || "No se recibió el registro creado."));
+  }
+
+  const guestRows = people.map((name, index) => ({
+    invitacion_id: invitation.id,
+    nombre: name,
+    estado: "pendiente",
+    relacion: index === 0 ? "principal" : "acompañante"
+  }));
+
+  const { error: guestsError } = await supabase.from("invitados").insert(guestRows);
+  if (guestsError) {
+    await supabase.from("invitaciones").delete().eq("id", invitation.id);
+    return alert("No se pudieron guardar los integrantes. Se intentó cancelar la invitación nueva. Detalle: " + guestsError.message);
+  }
+
+  await loadAdmin();
+  alert("¡Invitación creada! Ya aparece en la lista con su enlace y controles de asistencia.");
 }
 
 async function route() {
