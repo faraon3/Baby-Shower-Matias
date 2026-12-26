@@ -103,3 +103,30 @@ footer { text-align:center; color:#8a98a4; padding:20px 0 32px; font-size:.82rem
 .stat:hover { transform:translateY(-2px); box-shadow:0 4px 14px rgba(20,40,60,.10); }
 .stat.active { background:#dcebf2; outline:2px solid var(--blue-dark); }
 .stat:focus-visible { outline:2px solid var(--blue-dark); outline-offset:2px; }
+
+
+/* Tabla de invitados más compacta y estados de asistencia visibles */
+.family-summary td { padding-top:8px; padding-bottom:8px; }
+.family-summary .group-count { font-size:.7rem; line-height:1.25; margin-top:2px; }
+.family-summary .status { padding:3px 7px; font-size:.7rem; }
+.family-summary .editable-name { font-size:.82rem; }
+.family-summary td:nth-child(2) { width:70px; }
+.family-summary td:nth-child(3) { width:205px; }
+.family-summary td:nth-child(4) { width:62px; }
+.family-summary td:nth-child(5) { width:116px; }
+.family-summary .manage-btn { padding:7px 11px; font-size:.72rem; }
+.individual-actions { gap:4px; }
+.state-confirmado { background:#edf1ef; color:#26734d; border:1px solid #cbded2; }
+.state-no-asiste { background:#f5eeee; color:#a33b3b; border:1px solid #e8d0d0; }
+.state-pendiente { background:#f3f1e9; color:#92712a; border:1px solid #e5dcc0; }
+.state-confirmado.is-active { background:#238653; color:#fff; border-color:#176b40; box-shadow:0 0 0 2px rgba(35,134,83,.18); }
+.state-no-asiste.is-active { background:#c74747; color:#fff; border-color:#a93232; box-shadow:0 0 0 2px rgba(199,71,71,.18); }
+.state-pendiente.is-active { background:#d9a52b; color:#fff; border-color:#b88715; box-shadow:0 0 0 2px rgba(217,165,43,.2); }
+.family-member { padding:6px 0; gap:8px; }
+.family-member .row-actions { gap:4px; }
+.family-member .icon-btn { min-width:30px; padding:5px 7px; }
+@media (max-width:700px) {
+  .family-summary td { padding:8px 7px; }
+  .family-summary td:nth-child(3) { width:160px; }
+  .family-summary td:nth-child(5) { width:100px; }
+}
