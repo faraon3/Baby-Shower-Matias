@@ -234,9 +234,9 @@ function renderGuestRows() {
         <span class="editable-name" data-edit-guest="${g.id}" title="Doble clic para editar nombre">${escapeHtml(removeEmojis(g.nombre))}</span>
         <span class="member-state">${stateLabel}</span>
         <div class="row-actions">
-          <button class="small-btn secondary icon-btn" title="Confirmar" aria-label="Confirmar" data-id="${g.id}" data-state="confirmado">✓</button>
-          <button class="small-btn danger icon-btn" title="No asiste" aria-label="No asiste" data-id="${g.id}" data-state="no_asiste">×</button>
-          <button class="small-btn secondary icon-btn" title="Pendiente" aria-label="Pendiente" data-id="${g.id}" data-state="pendiente">◷</button>
+          <button class="small-btn icon-btn state-confirmado ${g.estado === "confirmado" ? "is-active" : ""}" title="Confirmar" aria-label="Confirmar" data-id="${g.id}" data-state="confirmado">✓</button>
+          <button class="small-btn icon-btn state-no-asiste ${g.estado === "no_asiste" ? "is-active" : ""}" title="No asiste" aria-label="No asiste" data-id="${g.id}" data-state="no_asiste">×</button>
+          <button class="small-btn icon-btn state-pendiente ${g.estado === "pendiente" ? "is-active" : ""}" title="Pendiente" aria-label="Pendiente" data-id="${g.id}" data-state="pendiente">◷</button>
         </div>
       </div>`;
     }).join("");
@@ -245,9 +245,16 @@ function renderGuestRows() {
       <td>${members.length}</td>
       <td><span class="status ${statusClass}">${status}</span><small class="group-count">${confirmed} confirmados · ${pending} pendientes · ${absent} no asisten</small></td>
       <td><button class="small-btn secondary icon-btn" title="Copiar enlace" aria-label="Copiar enlace" data-copy-invite="${codeAttr}" ${inv.codigo ? "" : "disabled"}>🔗</button></td>
-      <td><button class="small-btn secondary" type="button" data-toggle-group="${escapeHtml(key)}">Gestionar ▾</button></td>
+      <td>${members.length > 1
+        ? `<button class="small-btn secondary manage-btn" type="button" data-toggle-group="${escapeHtml(key)}">Gestionar ▾</button>`
+        : `<div class="row-actions individual-actions">
+            <button class="small-btn icon-btn state-confirmado ${members[0]?.estado === "confirmado" ? "is-active" : ""}" title="Confirmar" aria-label="Confirmar" data-id="${members[0]?.id}" data-state="confirmado">✓</button>
+            <button class="small-btn icon-btn state-no-asiste ${members[0]?.estado === "no_asiste" ? "is-active" : ""}" title="No asiste" aria-label="No asiste" data-id="${members[0]?.id}" data-state="no_asiste">×</button>
+            <button class="small-btn icon-btn state-pendiente ${members[0]?.estado === "pendiente" ? "is-active" : ""}" title="Pendiente" aria-label="Pendiente" data-id="${members[0]?.id}" data-state="pendiente">◷</button>
+          </div>`}
+      </td>
     </tr>
-    <tr class="family-details" data-group-details="${escapeHtml(key)}" hidden><td colspan="5"><div class="family-details-inner"><strong>Integrantes de ${escapeHtml(removeEmojis(label))}</strong>${details}</div></td></tr>`;
+    ${members.length > 1 ? `<tr class="family-details" data-group-details="${escapeHtml(key)}" hidden><td colspan="5"><div class="family-details-inner"><strong>Integrantes de ${escapeHtml(removeEmojis(label))}</strong>${details}</div></td></tr>` : ""}`;
   }).join("");
 
   document.querySelectorAll("[data-id][data-state]").forEach(button =>
