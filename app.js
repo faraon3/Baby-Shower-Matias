@@ -383,9 +383,8 @@ async function loadAdmin() {
       <div class="table-wrap">
         <table><thead><tr><th>Familia / invitación</th><th>Integrantes</th><th>Asistencia</th><th>WhatsApp</th><th>Envío</th><th>Enlace</th><th>Gestionar</th></tr></thead><tbody id="guest-rows"></tbody></table>
       </div>
-      <div class="toolbar"><h3>Administrar regalos (${gifts.length})</h3><button class="primary" id="add-gift" type="button">＋ Agregar regalo</button></div>
-      <p class="muted">Crea productos, modifica sus datos y administra sus fotografías. No se pueden eliminar regalos que ya tengan reservas.</p>
-      <div class="table-wrap" id="gifts-table"><table><thead><tr><th>Imagen</th><th>Regalo</th><th>Cantidad</th><th>Reservados</th><th>Disponibles</th><th>Acciones</th></tr></thead><tbody>${gifts.map(g => { const total = Number(g.cantidad_total || 0); const reserved = giftReservations.filter(r => r.regalo_id === g.id).length; const imgs = g.image_urls?.length ? g.image_urls : (g.image_url ? [g.image_url] : []); return `<tr><td>${imgs[0] ? '<img class="admin-gift-thumb" src="' + escapeHtml(imgs[0]) + '" alt="">' : "🧸"}</td><td><strong>${escapeHtml(removeEmojis(g.nombre))}</strong><small>${escapeHtml(g.categoria || "")}</small></td><td>${total || "Por definir"}</td><td>${reserved}</td><td>${total ? Math.max(0, total - reserved) : "—"}</td><td><div class="row-actions"><button class="small-btn secondary" data-edit-gift="${g.id}" type="button">Editar</button><button class="small-btn danger" data-delete-gift="${g.id}" type="button" ${reserved ? "disabled title='Tiene reservas activas'" : ""}>Eliminar</button></div></td></tr>`; }).join("")}</tbody></table></div>
+      <div class="toolbar"><h3>Regalos (${gifts.length})</h3><button class="primary" id="add-gift" type="button">＋ Agregar</button></div>
+      <div class="table-wrap gift-admin-wrap" id="gifts-table"><table class="gift-admin-table"><thead><tr><th>Foto</th><th>Nombre <small>(doble clic para editar)</small></th><th>Total</th><th>Reserv.</th><th>Disp.</th><th>Acciones</th></tr></thead><tbody>${gifts.map(g => { const total = Number(g.cantidad_total || 0); const reserved = giftReservations.filter(r => r.regalo_id === g.id).length; const imgs = g.image_urls?.length ? g.image_urls : (g.image_url ? [g.image_url] : []); return `<tr><td>${imgs[0] ? '<img class="admin-gift-thumb" src="' + escapeHtml(imgs[0]) + '" alt="">' : "🧸"}</td><td><span class="gift-name-edit" data-inline-gift-name="${g.id}" title="Doble clic para cambiar el nombre">${escapeHtml(removeEmojis(g.nombre))}</span><small>${escapeHtml(g.categoria || "")}</small></td><td>${total || "—"}</td><td>${reserved}</td><td>${total ? Math.max(0,total-reserved) : "—"}</td><td><div class="gift-row-actions"><button class="small-btn secondary" data-gift-photos="${g.id}" type="button">Fotos ${imgs.length ? "(" + imgs.length + ")" : ""}</button><button class="small-btn secondary" data-edit-gift="${g.id}" type="button">Más</button><button class="small-btn danger" data-delete-gift="${g.id}" type="button" ${reserved ? "disabled title='Tiene reservas'" : ""}>×</button></div></td></tr>`; }).join("")}</tbody></table></div>
       <div id="gift-admin-feedback" aria-live="polite"></div>
       <div class="toolbar"><h3>Regalos reservados (${giftReservations.length})</h3></div>
       <div class="table-wrap" id="gift-reservations-table"><table><thead><tr><th>Regalo</th><th>Familia / invitación</th><th>Fecha de selección</th></tr></thead><tbody>${giftReservations.map(r => `<tr><td>${escapeHtml(r.regalo)}</td><td>${escapeHtml(r.invitacion)}</td><td>${r.fecha ? escapeHtml(new Date(r.fecha).toLocaleString("es-CO")) : "—"}</td></tr>`).join("") || '<tr><td colspan="3">Todavía no hay regalos reservados.</td></tr>'}</tbody></table></div>
@@ -395,6 +394,8 @@ async function loadAdmin() {
   document.querySelector("#add-gift").addEventListener("click", () => editGiftFlow());
   document.querySelectorAll("[data-edit-gift]").forEach(b => b.addEventListener("click", () => editGiftFlow(gifts.find(g => g.id === b.dataset.editGift))));
   document.querySelectorAll("[data-delete-gift]").forEach(b => b.addEventListener("click", () => deleteGift(b.dataset.deleteGift)));
+  document.querySelectorAll("[data-inline-gift-name]").forEach(node => node.addEventListener("dblclick", () => inlineEditGiftName(node)));
+  document.querySelectorAll("[data-gift-photos]").forEach(b => b.addEventListener("click", () => uploadGiftPhotos(b.dataset.giftPhotos)));
   document.querySelector("#export-attendance").addEventListener("click", exportAttendanceCsv);
   document.querySelector("#search").addEventListener("input", renderGuestRows);
   document.querySelectorAll("[data-filter]").forEach(card => card.addEventListener("click", () => {
@@ -409,6 +410,37 @@ async function loadAdmin() {
 
 
 
+
+async function inlineEditGiftName(node) {
+  const oldName = node.textContent.trim();
+  const input = document.createElement("input"); input.className = "gift-name-input"; input.value = oldName; input.maxLength = 120;
+  node.replaceWith(input); input.focus(); input.select(); let done = false;
+  const save = async () => { if (done) return; done = true; const value = input.value.trim(); if (!value || value === oldName) return loadAdmin(); input.disabled = true;
+    const { error } = await supabase.from("regalos").update({ nombre: value }).eq("id", node.dataset.inlineGiftName);
+    if (error) alert("No se pudo cambiar el nombre: " + error.message); await loadAdmin(); };
+  input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); save(); } if (e.key === "Escape") { done = true; loadAdmin(); } });
+  input.addEventListener("blur", save);
+}
+async function uploadGiftPhotos(giftId) {
+  const gift = (window.__matiasAdmin?.gifts || []).find(g => g.id === giftId); if (!gift) return;
+  const picker = document.createElement("input"); picker.type = "file"; picker.accept = "image/jpeg,image/png,image/webp"; picker.multiple = true;
+  picker.addEventListener("change", async () => {
+    const files = [...picker.files]; if (!files.length) return;
+    if (files.some(file => file.size > 5 * 1024 * 1024)) return alert("Cada imagen debe pesar máximo 5 MB.");
+    const urls = [...(gift.image_urls || (gift.image_url ? [gift.image_url] : []))];
+    const feedback = document.querySelector("#gift-admin-feedback"); if (feedback) feedback.innerHTML = '<div class="notice">Subiendo fotografías…</div>';
+    for (const file of files) {
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      const path = giftId + "/" + crypto.randomUUID() + "." + ext;
+      const { error } = await supabase.storage.from("regalos-matias").upload(path,file,{upsert:false,contentType:file.type});
+      if (error) return alert("No se pudo subir " + file.name + ": " + error.message);
+      urls.push(supabase.storage.from("regalos-matias").getPublicUrl(path).data.publicUrl);
+    }
+    const { error } = await supabase.from("regalos").update({image_urls:urls,image_url:urls[0]||null}).eq("id",giftId);
+    if (error) return alert("No se pudieron asociar las imágenes: " + error.message);
+    await loadAdmin(); const msg = document.querySelector("#gift-admin-feedback"); if (msg) msg.innerHTML = '<div class="notice">Fotografías agregadas correctamente.</div>';
+  }); picker.click();
+}
 async function editGiftFlow(gift = null) {
   const name = prompt("Nombre del regalo:", gift?.nombre || "");
   if (name === null) return;
