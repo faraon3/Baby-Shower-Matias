@@ -85,6 +85,7 @@ async function loadInvitation() {
         <div class="actions invitation-actions">
           <button class="primary" id="save-responses" ${deadlinePassed || personas.length === 0 ? "disabled" : ""}>${deadlinePassed ? "Confirmaciones cerradas" : "Guardar respuestas"}</button>
           <a class="button secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(eventAddress)}">Cómo llegar</a>
+          <a class="button secondary" href="#regalos">Ver lista de regalos</a>
         </div>
         ${deadlinePassed ? '<div class="notice">El plazo de confirmación terminó el 5 de enero. ¡Gracias por tu cariño y por ser parte de esta dulce espera!</div>' : ""}
         <div id="feedback" aria-live="polite"></div>
@@ -94,6 +95,67 @@ async function loadInvitation() {
   if (!deadlinePassed) startDeadlineCountdown();
   const saveButton = document.querySelector("#save-responses");
   if (!deadlinePassed && saveButton) saveButton.addEventListener("click", saveInvitationResponses);
+}
+
+async function loadGiftCatalog() {
+  if (!code) return setError("Abre la lista desde el enlace de tu invitación personalizada.");
+  const { data, error } = await supabase.rpc("consultar_catalogo_regalos", { p_codigo: code });
+  if (error || !data?.success) {
+    return setError(data?.mensaje || "No fue posible cargar la lista de regalos. Intenta nuevamente.");
+  }
+  const gifts = Array.isArray(data.regalos) ? data.regalos : [];
+  const selected = gifts.filter(g => g.seleccionado_por_mi);
+  app.innerHTML = `
+    <section class="panel-card gift-catalog-page">
+      <div class="gift-catalog-heading">
+        <div class="bear-mark" aria-hidden="true">🧸</div>
+        <p class="section-kicker">BABY SHOWER DE MATÍAS</p>
+        <h2>Lista de regalos</h2>
+        <p class="muted">Gracias por querer acompañarnos en esta dulce aventura. Puedes elegir varios regalos, pero cada regalo solo puede ser reservado por una familia.</p>
+        <a class="button secondary" href="./?codigo=${encodeURIComponent(code)}">Volver a mi invitación</a>
+      </div>
+      <div class="gift-my-selections">
+        <h3>Mis regalos seleccionados (${selected.length})</h3>
+        ${selected.length ? selected.map(g => `<span class="gift-selected-chip">${escapeHtml(g.nombre)}</span>`).join("") : '<p class="muted">Todavía no has seleccionado regalos.</p>'}
+      </div>
+      <div class="gift-catalog-grid">
+        ${gifts.map(g => `
+          <article class="gift-card ${g.reservado ? "is-reserved" : ""}">
+            <div class="gift-image-wrap">
+              ${g.image_url ? `<img src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.nombre)}" loading="lazy">` : '<div class="gift-image-placeholder" aria-hidden="true">🧸</div>'}
+              <span class="gift-status ${g.reservado ? "reserved" : "available"}">${g.reservado ? (g.seleccionado_por_mi ? "Seleccionado por tu familia" : "Ya seleccionado") : "Disponible"}</span>
+            </div>
+            <div class="gift-card-body">
+              <h3>${escapeHtml(g.nombre)}</h3>
+              ${g.descripcion ? `<p>${escapeHtml(g.descripcion)}</p>` : ""}
+              <button class="primary gift-select-button" type="button" data-gift-id="${escapeHtml(g.id)}" ${g.reservado ? "disabled" : ""}>${g.reservado ? "No disponible" : "Seleccionar regalo"}</button>
+            </div>
+          </article>`).join("")}
+      </div>
+      <div id="gift-feedback" aria-live="polite"></div>
+    </section>`;
+  document.querySelectorAll("[data-gift-id]").forEach(button => {
+    button.addEventListener("click", () => reserveGift(button.dataset.giftId, button));
+  });
+}
+
+async function reserveGift(giftId, button) {
+  const giftName = button.closest(".gift-card")?.querySelector("h3")?.textContent || "este regalo";
+  if (!confirm("¿Confirmas que tu familia llevará: " + giftName + "? Una vez reservado, otros invitados no podrán seleccionarlo.")) return;
+  button.disabled = true;
+  button.textContent = "Reservando…";
+  const feedback = document.querySelector("#gift-feedback");
+  const { data, error } = await supabase.rpc("reservar_regalo", {
+    p_codigo: code,
+    p_regalo_id: giftId
+  });
+  if (error || !data?.success) {
+    if (feedback) feedback.innerHTML = '<div class="error">' + escapeHtml(data?.mensaje || error?.message || "No fue posible reservar el regalo.") + '</div>';
+    await loadGiftCatalog();
+    return;
+  }
+  if (feedback) feedback.innerHTML = '<div class="notice">¡Listo! ' + escapeHtml(data.regalo || "El regalo") + ' quedó reservado para tu familia.</div>';
+  await loadGiftCatalog();
 }
 
 function startDeadlineCountdown() {
@@ -592,7 +654,9 @@ async function addGuestFlow() {
 }
 
 async function route() {
-  if (location.hash === "#admin") {
+  if (location.hash === "#regalos") {
+    await loadGiftCatalog();
+  } else if (location.hash === "#admin") {
     const { data: { user } } = await supabase.auth.getUser();
     if (user) await loadAdmin(); else renderLogin();
   } else {
