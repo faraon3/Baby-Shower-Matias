@@ -788,3 +788,25 @@ body {
 @keyframes rsvp-float{0%{transform:translateY(20px) rotate(-15deg) scale(.5);opacity:0}18%{opacity:1}100%{transform:translateY(-52vh) rotate(25deg) scale(1.25);opacity:0}}
 @media(max-width:480px){.guest-choice-group{gap:8px}.guest-choice{min-height:72px;padding:11px 7px;font-size:.83rem}.guest-response{padding:14px 10px}}
 @media(prefers-reduced-motion:reduce){.guest-choice,.guest-choice.is-selected,.invitation-actions #save-responses,.rsvp-success,.rsvp-success-icon,.rsvp-celebration span{animation:none!important;transition:none!important}}
+
+
+/* Ajuste visual final: botones integrados a la paleta azul, marfil y beige */
+.guest-response{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(248,247,239,.94));border-color:#e4e1d2;border-radius:20px;padding:18px}
+.guest-response-name{color:#244d66;font-family:Georgia,serif;font-weight:700;font-size:1.08rem;letter-spacing:.015em}
+.guest-choice-group{gap:12px}
+.guest-choice{min-height:76px;border:1.5px solid #d9e5e8;border-radius:16px;background:linear-gradient(145deg,#fff,#f2f7f8);color:#31566c;font-family:inherit;font-weight:750;box-shadow:0 5px 13px rgba(42,76,96,.07);letter-spacing:0}
+.guest-choice:before{font-size:1.25rem;color:#7d9ba8}
+.guest-choice.attend,.guest-choice.decline{background:linear-gradient(145deg,#fffefa,#f4f6f3);border-color:#d9e5e8;color:#31566c}
+.guest-choice.attend:before{content:"♡";color:#4d91a0}
+.guest-choice.decline:before{content:"♡";color:#b89b78}
+.guest-choice.attend.is-selected{background:linear-gradient(135deg,#1b6375,#2b8790);border-color:#1b6375;color:#fff;box-shadow:0 8px 20px rgba(27,99,117,.22),inset 0 1px 0 rgba(255,255,255,.25)}
+.guest-choice.attend.is-selected:before{color:#fff}
+.guest-choice.decline.is-selected{background:linear-gradient(135deg,#eee2c5,#f7edda);border-color:#d7c38f;color:#34566a;box-shadow:0 8px 20px rgba(160,137,88,.17),inset 0 1px 0 rgba(255,255,255,.65)}
+.guest-choice.decline.is-selected:before{color:#a58a56}
+.guest-choice:hover{transform:translateY(-2px);box-shadow:0 9px 18px rgba(42,76,96,.12)}
+.guest-choice.is-selected{animation:rsvp-choice-select .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes rsvp-choice-select{0%{transform:scale(.96)}60%{transform:scale(1.035)}100%{transform:scale(1)}}
+.map-logo.waze-logo{width:42px;height:42px;object-fit:contain;object-position:center;image-rendering:auto}
+.map-logo.google-logo{width:31px;height:36px}
+.map-link{min-height:54px;padding:7px 16px}
+@media(max-width:480px){.guest-choice{min-height:70px;font-size:.85rem;padding:10px 7px}.map-logo.waze-logo{width:42px;height:42px}.map-logo.google-logo{width:31px;height:36px}}
