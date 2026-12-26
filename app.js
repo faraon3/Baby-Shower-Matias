@@ -162,8 +162,10 @@ async function loadGiftCatalog() {
           const disabled = !defined || soldOut || mine;
           return `
           <article class="gift-card ${soldOut ? "is-reserved" : ""}">
-            <div class="gift-image-wrap">
-              ${g.image_url ? `<img src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.nombre)}" loading="lazy">` : '<div class="gift-image-placeholder" aria-hidden="true">🧸</div>'}
+            <div class="gift-image-wrap gift-carousel" data-gift-carousel="${escapeHtml(g.id)}">
+              ${(() => { const photos = Array.isArray(g.image_urls) && g.image_urls.length ? g.image_urls : (g.image_url ? [g.image_url] : []); return photos.length ? `
+                <img class="gift-carousel-image" src="${escapeHtml(photos[0])}" alt="${escapeHtml(g.nombre)}" loading="lazy">
+                ${photos.length > 1 ? `<button class="gift-carousel-arrow prev" type="button" data-carousel-prev aria-label="Imagen anterior">‹</button><button class="gift-carousel-arrow next" type="button" data-carousel-next aria-label="Imagen siguiente">›</button><div class="gift-carousel-count">1 / ${photos.length}</div><div class="gift-carousel-dots">${photos.map((_,i) => `<button type="button" data-carousel-dot="${i}" class="${i===0?"active":""}" aria-label="Ver imagen ${i+1}"></button>`).join("")}</div>` : ""}` : '<div class="gift-image-placeholder" aria-hidden="true">🧸</div>'; })()}
               <span class="gift-status ${soldOut || mine ? "reserved" : "available"}">${status}</span>
             </div>
             <div class="gift-card-body">
@@ -177,6 +179,21 @@ async function loadGiftCatalog() {
       </div>
       <div id="gift-feedback" aria-live="polite"></div>
     </section>`;
+  document.querySelectorAll("[data-gift-carousel]").forEach(box => {
+    const gift = gifts.find(item => item.id === box.dataset.giftCarousel);
+    const photos = Array.isArray(gift?.image_urls) && gift.image_urls.length ? gift.image_urls : (gift?.image_url ? [gift.image_url] : []);
+    if (photos.length < 2) return;
+    let index = 0;
+    const show = next => {
+      index = (next + photos.length) % photos.length;
+      box.querySelector(".gift-carousel-image").src = photos[index];
+      box.querySelector(".gift-carousel-count").textContent = (index + 1) + " / " + photos.length;
+      box.querySelectorAll("[data-carousel-dot]").forEach((dot,i) => dot.classList.toggle("active", i === index));
+    };
+    box.querySelector("[data-carousel-prev]")?.addEventListener("click", () => show(index - 1));
+    box.querySelector("[data-carousel-next]")?.addEventListener("click", () => show(index + 1));
+    box.querySelectorAll("[data-carousel-dot]").forEach(dot => dot.addEventListener("click", () => show(Number(dot.dataset.carouselDot))));
+  });
   document.querySelectorAll("[data-gift-id]").forEach(button => {
     button.addEventListener("click", () => reserveGift(button.dataset.giftId, button));
   });
