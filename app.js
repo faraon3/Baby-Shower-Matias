@@ -5,6 +5,33 @@ const SUPABASE_ANON_KEY = "sb_publishable_2GGnl4RYi7T5oid6hn_8EA_29AzFfXo";
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const app = document.querySelector("#app");
 
+const brandLink = document.querySelector(".brand");
+if (brandLink) {
+  brandLink.addEventListener("click", event => {
+    event.preventDefault();
+    if (brandLink.dataset.animating === "true") return;
+    brandLink.dataset.animating = "true";
+    const rain = document.createElement("div");
+    rain.className = "teddy-rain";
+    rain.setAttribute("aria-hidden", "true");
+    const bears = ["🧸","♡","🧸","✦","🧸","♥"];
+    for (let i = 0; i < 22; i++) {
+      const bear = document.createElement("span");
+      bear.className = "teddy-rain-piece";
+      bear.textContent = bears[i % bears.length];
+      bear.style.left = (2 + Math.random() * 96) + "%";
+      bear.style.animationDelay = (Math.random() * 420) + "ms";
+      bear.style.animationDuration = (950 + Math.random() * 650) + "ms";
+      bear.style.setProperty("--drift", ((Math.random() - .5) * 150) + "px");
+      bear.style.fontSize = (18 + Math.random() * 20) + "px";
+      rain.appendChild(bear);
+    }
+    document.body.appendChild(rain);
+    window.setTimeout(() => { window.location.href = brandLink.href; }, 1150);
+  });
+}
+
+
 // Elimina emojis y caracteres de unión/variación para evitar problemas de codificación en nombres.
 const removeEmojis = (value = "") => String(value)
   .normalize("NFC")
