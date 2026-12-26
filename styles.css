@@ -752,3 +752,6 @@ body {
   .teddy-rain-piece { animation-duration:.01ms; }
   .brand { transition:none; }
 }
+
+
+.gift-note{display:flex;align-items:flex-start;gap:12px;margin:18px auto 20px;padding:15px 17px;max-width:620px;text-align:left;border:1px solid #e6edf0;border-radius:17px;background:linear-gradient(135deg,#fbf7ef,#f1f7fa);color:#526879}.gift-note p{margin:0;font-size:.91rem;line-height:1.65}.gift-note-heart{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;color:#d58b91;font-size:1.35rem}
