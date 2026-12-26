@@ -166,7 +166,7 @@ async function loadGiftCatalog() {
               <h3>${escapeHtml(g.nombre)}</h3>
               ${g.descripcion ? `<p>${escapeHtml(g.descripcion)}</p>` : ""}
               <p class="muted gift-quantity">Disponibles: <strong>${defined ? available + " de " + total : "por definir"}</strong>${defined ? " · Reservados: " + reserved : ""}</p>
-              <button class="primary gift-select-button" type="button" data-gift-id="${escapeHtml(g.id)}" ${disabled ? "disabled" : ""}>${mine ? "Ya lo seleccionaste" : soldOut ? "Agotado" : !defined ? "No disponible" : "Seleccionar 1 unidad"}</button>
+              ${mine ? '<button class="secondary gift-select-button gift-cancel-button" type="button" data-cancel-gift-id="' + escapeHtml(g.id) + '">Cambiar / quitar selección</button>' : '<button class="primary gift-select-button" type="button" data-gift-id="' + escapeHtml(g.id) + '" ' + (disabled ? "disabled" : "") + '>' + (soldOut ? "Agotado" : !defined ? "No disponible" : "Seleccionar 1 unidad") + '</button>'}
             </div>
           </article>`;
         }).join("")}
@@ -176,6 +176,24 @@ async function loadGiftCatalog() {
   document.querySelectorAll("[data-gift-id]").forEach(button => {
     button.addEventListener("click", () => reserveGift(button.dataset.giftId, button));
   });
+  document.querySelectorAll("[data-cancel-gift-id]").forEach(button => button.addEventListener("click", () => cancelGiftReservation(button.dataset.cancelGiftId, button)));
+}
+
+async function cancelGiftReservation(giftId, button) {
+  const giftName = button.closest(".gift-card")?.querySelector("h3")?.textContent || "este regalo";
+  if (!confirm("¿Quieres quitar la reserva de " + giftName + "? La unidad volverá a estar disponible para todas las familias.")) return;
+  button.disabled = true;
+  button.textContent = "Actualizando…";
+  const { data, error } = await supabase.rpc("cancelar_reserva_regalo", { p_codigo: code, p_regalo_id: giftId });
+  if (error || !data?.success) {
+    await loadGiftCatalog();
+    const feedback = document.querySelector("#gift-feedback");
+    if (feedback) feedback.innerHTML = '<div class="error">' + escapeHtml(data?.mensaje || error?.message || "No fue posible modificar la reserva.") + '</div>';
+    return;
+  }
+  await loadGiftCatalog();
+  const feedback = document.querySelector("#gift-feedback");
+  if (feedback) feedback.innerHTML = '<div class="notice">La reserva de ' + escapeHtml(data.regalo || "el regalo") + ' fue retirada. Ya puedes elegir otro producto.</div>';
 }
 
 async function reserveGift(giftId, button) {
