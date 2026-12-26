@@ -201,6 +201,13 @@ async function loadAdmin() {
   const enviados = invitations.filter(i => i.estado_envio === "enviado").length;
   const pendientesEnvio = invitations.filter(i => i.estado_envio !== "enviado" && !!i.telefono_whatsapp).length;
   const sinTelefono = invitations.filter(i => !i.telefono_whatsapp).length;
+  const totalPersonas = guests.length;
+  const confirmadosPersonas = guests.filter(g => g.estado === "confirmado").length;
+  const pendientesPersonas = guests.filter(g => !g.estado || g.estado === "pendiente").length;
+  const noAsistenPersonas = guests.filter(g => g.estado === "no_asiste").length;
+  const porcentajeConfirmado = totalPersonas ? Math.round(confirmadosPersonas / totalPersonas * 100) : 0;
+  const porcentajePendiente = totalPersonas ? Math.round(pendientesPersonas / totalPersonas * 100) : 0;
+  const porcentajeNoAsiste = totalPersonas ? Math.round(noAsistenPersonas / totalPersonas * 100) : 0;
   window.__matiasAdmin = { invitations, guests, gifts };
   app.innerHTML = `
     <section class="panel-card" style="width:min(100%,900px)">
@@ -216,6 +223,28 @@ async function loadAdmin() {
         <button class="stat" type="button" data-filter="envio_pendiente"><strong>${pendientesEnvio}</strong><span>Listos por enviar</span></button>
         <button class="stat" type="button" data-filter="sin_telefono"><strong>${sinTelefono}</strong><span>Sin teléfono</span></button>
       </div>
+      <section class="attendance-summary" aria-label="Resumen de asistencia">
+        <div class="attendance-heading">
+          <div><h3>Resumen de asistencia</h3><p>Estado actualizado de todas las personas invitadas</p></div>
+          <strong>${porcentajeConfirmado}% confirmados</strong>
+        </div>
+        <div class="attendance-bar" role="img" aria-label="${confirmadosPersonas} confirmados, ${pendientesPersonas} pendientes y ${noAsistenPersonas} no asistirán">
+          <span class="bar-confirmed" style="width:${porcentajeConfirmado}%"></span>
+          <span class="bar-pending" style="width:${porcentajePendiente}%"></span>
+          <span class="bar-absent" style="width:${porcentajeNoAsiste}%"></span>
+        </div>
+        <div class="attendance-legend">
+          <div><span class="legend-dot confirmed-dot"></span><strong>${confirmadosPersonas}</strong><small>Confirmados</small></div>
+          <div><span class="legend-dot pending-dot"></span><strong>${pendientesPersonas}</strong><small>Pendientes</small></div>
+          <div><span class="legend-dot absent-dot"></span><strong>${noAsistenPersonas}</strong><small>No asistirán</small></div>
+          <div><span class="legend-dot total-dot"></span><strong>${totalPersonas}</strong><small>Total personas</small></div>
+        </div>
+        <div class="send-summary">
+          <span><strong>${enviados}</strong> invitaciones enviadas</span>
+          <span><strong>${pendientesEnvio}</strong> listas por enviar</span>
+          <span><strong>${sinTelefono}</strong> sin teléfono</span>
+        </div>
+      </section>
       <div class="toolbar"><h3>Personas invitadas</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="add-guest" type="button">＋ Agregar invitado</button><input id="search" type="search" placeholder="Buscar persona o familia…"></div></div>
       <div class="table-wrap">
         <table><thead><tr><th>Familia / invitación</th><th>Integrantes</th><th>Asistencia</th><th>WhatsApp</th><th>Envío</th><th>Enlace</th><th>Gestionar</th></tr></thead><tbody id="guest-rows"></tbody></table>
