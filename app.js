@@ -322,7 +322,7 @@ async function loadAdmin() {
     supabase.rpc("admin_resumen_evento"),
     supabase.from("invitaciones").select("id,nombre_invitacion,codigo,tipo,estado,telefono_whatsapp,estado_envio,fecha_envio").order("nombre_invitacion"),
     supabase.from("invitados").select("id,invitacion_id,nombre,estado,relacion").order("nombre"),
-    supabase.from("regalos").select("id,nombre,estado,cantidad_total").order("nombre"),
+    supabase.from("regalos").select("id,nombre,descripcion,categoria,estado,cantidad_total,image_url,image_urls").order("nombre"),
     supabase.rpc("admin_resumen_reservas_regalos")
   ]);
   const fail = [summaryResult, invitationsResult, guestsResult, giftsResult, giftReservationsResult].find(r => r.error);
@@ -383,13 +383,18 @@ async function loadAdmin() {
       <div class="table-wrap">
         <table><thead><tr><th>Familia / invitación</th><th>Integrantes</th><th>Asistencia</th><th>WhatsApp</th><th>Envío</th><th>Enlace</th><th>Gestionar</th></tr></thead><tbody id="guest-rows"></tbody></table>
       </div>
-      <div class="toolbar"><h3>Regalos sugeridos (${gifts.length})</h3></div>
-      <div class="table-wrap" id="gifts-table"><table><thead><tr><th>Regalo</th><th>Cantidad total</th><th>Reservados</th><th>Disponibles</th></tr></thead><tbody>${gifts.map(g => { const total = Number(g.cantidad_total || 0); const reserved = giftReservations.filter(r => r.regalo_id === g.id).length; return `<tr><td>${escapeHtml(removeEmojis(g.nombre))}</td><td>${total || "Por definir"}</td><td>${reserved}</td><td>${total ? Math.max(0, total - reserved) : "—"}</td></tr>`; }).join("")}</tbody></table></div>
+      <div class="toolbar"><h3>Administrar regalos (${gifts.length})</h3><button class="primary" id="add-gift" type="button">＋ Agregar regalo</button></div>
+      <p class="muted">Crea productos, modifica sus datos y administra sus fotografías. No se pueden eliminar regalos que ya tengan reservas.</p>
+      <div class="table-wrap" id="gifts-table"><table><thead><tr><th>Imagen</th><th>Regalo</th><th>Cantidad</th><th>Reservados</th><th>Disponibles</th><th>Acciones</th></tr></thead><tbody>${gifts.map(g => { const total = Number(g.cantidad_total || 0); const reserved = giftReservations.filter(r => r.regalo_id === g.id).length; const imgs = g.image_urls?.length ? g.image_urls : (g.image_url ? [g.image_url] : []); return `<tr><td>${imgs[0] ? '<img class="admin-gift-thumb" src="' + escapeHtml(imgs[0]) + '" alt="">' : "🧸"}</td><td><strong>${escapeHtml(removeEmojis(g.nombre))}</strong><small>${escapeHtml(g.categoria || "")}</small></td><td>${total || "Por definir"}</td><td>${reserved}</td><td>${total ? Math.max(0, total - reserved) : "—"}</td><td><div class="row-actions"><button class="small-btn secondary" data-edit-gift="${g.id}" type="button">Editar</button><button class="small-btn danger" data-delete-gift="${g.id}" type="button" ${reserved ? "disabled title='Tiene reservas activas'" : ""}>Eliminar</button></div></td></tr>`; }).join("")}</tbody></table></div>
+      <div id="gift-admin-feedback" aria-live="polite"></div>
       <div class="toolbar"><h3>Regalos reservados (${giftReservations.length})</h3></div>
       <div class="table-wrap" id="gift-reservations-table"><table><thead><tr><th>Regalo</th><th>Familia / invitación</th><th>Fecha de selección</th></tr></thead><tbody>${giftReservations.map(r => `<tr><td>${escapeHtml(r.regalo)}</td><td>${escapeHtml(r.invitacion)}</td><td>${r.fecha ? escapeHtml(new Date(r.fecha).toLocaleString("es-CO")) : "—"}</td></tr>`).join("") || '<tr><td colspan="3">Todavía no hay regalos reservados.</td></tr>'}</tbody></table></div>
     </section>`;
   document.querySelector("#logout").addEventListener("click", async () => { await supabase.auth.signOut(); renderLogin(); });
   document.querySelector("#add-guest").addEventListener("click", addGuestFlow);
+  document.querySelector("#add-gift").addEventListener("click", () => editGiftFlow());
+  document.querySelectorAll("[data-edit-gift]").forEach(b => b.addEventListener("click", () => editGiftFlow(gifts.find(g => g.id === b.dataset.editGift))));
+  document.querySelectorAll("[data-delete-gift]").forEach(b => b.addEventListener("click", () => deleteGift(b.dataset.deleteGift)));
   document.querySelector("#export-attendance").addEventListener("click", exportAttendanceCsv);
   document.querySelector("#search").addEventListener("input", renderGuestRows);
   document.querySelectorAll("[data-filter]").forEach(card => card.addEventListener("click", () => {
