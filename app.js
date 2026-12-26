@@ -8,8 +8,8 @@ const app = document.querySelector("#app");
 // Elimina emojis y caracteres de unión/variación para evitar problemas de codificación en nombres.
 const removeEmojis = (value = "") => String(value)
   .normalize("NFC")
-  .replace(/[\\p{Extended_Pictographic}\\p{Regional_Indicator}\\uFE0F\\u200D\\u20E3]/gu, "")
-  .replace(/\\s{2,}/g, " ")
+  .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D\u20E3]/gu, "")
+  .replace(/\s{2,}/g, " ")
   .trim();
 
 const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, c => ({
@@ -238,8 +238,10 @@ async function editInvitationName(element) {
   if (!id) return;
   const current = element.textContent.trim().replace(/^[💻🏠]\s*/, "");
   const value = prompt("Modificar nombre de la invitación o familia:", current);
-  if (value === null || value.trim() === "" || value.trim() === current) return;
-  await updateInvitationName(id, value.trim());
+  if (value === null) return;
+  const cleanName = removeEmojis(value);
+  if (!cleanName || cleanName === current) return;
+  await updateInvitationName(id, cleanName);
 }
 
 async function updateInvitationName(id, name) {
