@@ -174,13 +174,14 @@ function renderInvitationRows() {
   const { invitations } = window.__matiasAdmin;
   const q = document.querySelector("#invite-search").value.toLowerCase();
   const rows = invitations.filter(i => (i.nombre_invitacion || "").toLowerCase().includes(q));
-  document.querySelector("#invitation-rows").innerHTML = rows.map(i => {
-    const url = location.origin + location.pathname + "?codigo=" + encodeURIComponent(i.codigo || "");
-    return "<tr><td>" + escapeHtml(i.nombre_invitacion || "Sin nombre") + "</td><td>" + escapeHtml(i.tipo || "—") + "</td><td>" + escapeHtml(i.estado || "pendiente") + "</td><td><button class=\"small-btn secondary\" data-copy-url=\"" + escapeHtml(url) + "\" " + (i.codigo ? "" : "disabled") + ">Copiar enlace</button></td></tr>";
-  }).join("");
-  document.querySelectorAll("[data-copy-url]").forEach(button => button.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(button.dataset.copyUrl); button.textContent = "¡Copiado!"; }
-    catch { prompt("Copia este enlace:", button.dataset.copyUrl); }
+  document.querySelector("#invitation-rows").innerHTML = rows.map(i =>
+    "<tr><td><input data-invite-name=\"" + i.id + "\" value=\"" + escapeHtml(i.nombre_invitacion || "") + "\" aria-label=\"Nombre de invitación\"></td><td>" +
+    escapeHtml(i.tipo || "—") + "</td><td>" + escapeHtml(i.estado || "pendiente") +
+    "</td><td><button class=\"small-btn secondary\" data-save-invite=\"" + i.id + "\">Guardar nombre</button></td></tr>"
+  ).join("");
+  document.querySelectorAll("[data-save-invite]").forEach(button => button.addEventListener("click", () => {
+    const input = document.querySelector('[data-invite-name="' + button.dataset.saveInvite + '"]');
+    updateInvitationName(button.dataset.saveInvite, input.value.trim());
   }));
 }
 
@@ -198,10 +199,23 @@ function renderGuestRows() {
         <button class="small-btn secondary" data-id="${g.id}" data-state="confirmado">Confirmar</button>
         <button class="small-btn danger" data-id="${g.id}" data-state="no_asiste">No asiste</button>
         <button class="small-btn secondary" data-id="${g.id}" data-state="pendiente">Pendiente</button>
+        <button class="small-btn secondary" data-copy-invite="${escapeHtml(invitations.find(i => i.id === g.invitacion_id)?.codigo || "")}" ${invitations.find(i => i.id === g.invitacion_id)?.codigo ? "" : "disabled"}>Copiar enlace</button>
       </div></td>
     </tr>`).join("");
   document.querySelectorAll("[data-id][data-state]").forEach(button =>
     button.addEventListener("click", () => updateGuest(button.dataset.id, button.dataset.state)));
+  document.querySelectorAll("[data-copy-invite]").forEach(button => button.addEventListener("click", async () => {
+    const url = location.origin + location.pathname + "?codigo=" + encodeURIComponent(button.dataset.copyInvite);
+    try { await navigator.clipboard.writeText(url); button.textContent = "¡Copiado!"; }
+    catch { prompt("Copia este enlace:", url); }
+  }));
+}
+
+async function updateInvitationName(id, name) {
+  if (!name) return alert("El nombre de la invitación no puede quedar vacío.");
+  const { error } = await supabase.from("invitaciones").update({ nombre_invitacion: name }).eq("id", id);
+  if (error) return alert("No se pudo guardar el nombre: " + error.message);
+  await loadAdmin();
 }
 
 async function updateGuest(id, state) {
