@@ -153,22 +153,29 @@ async function loadAdmin() {
     <section class="panel-card" style="width:min(100%,900px)">
       <div class="toolbar"><div><h2>Panel de Matías</h2><div class="muted">Sesión: ${escapeHtml(user.email)}</div></div><button class="secondary" id="logout">Cerrar sesión</button></div>
       <div class="stats">
-        <div class="stat"><strong>${Number(s.confirmados || 0)}</strong><span>Confirmados</span></div>
-        <div class="stat"><strong>${Number(s.pendientes || 0)}</strong><span>Pendientes</span></div>
-        <div class="stat"><strong>${Number(s.no_asisten || 0)}</strong><span>No asistirán</span></div>
-        <div class="stat"><strong>${Number(s.personas_presenciales || 0)}</strong><span>Personas presenciales</span></div>
-        <div class="stat"><strong>${Number(s.invitaciones_virtuales || 0)}</strong><span>Invitaciones virtuales</span></div>
-        <div class="stat"><strong>${Number(s.total_regalos || 0)}</strong><span>Regalos</span></div>
+        <button class="stat" type="button" data-filter="confirmado"><strong>${Number(s.confirmados || 0)}</strong><span>Confirmados</span></button>
+        <button class="stat" type="button" data-filter="pendiente"><strong>${Number(s.pendientes || 0)}</strong><span>Pendientes</span></button>
+        <button class="stat" type="button" data-filter="no_asiste"><strong>${Number(s.no_asisten || 0)}</strong><span>No asistirán</span></button>
+        <button class="stat" type="button" data-filter="presencial"><strong>${Number(s.personas_presenciales || 0)}</strong><span>Personas presenciales</span></button>
+        <button class="stat" type="button" data-filter="virtual"><strong>${Number(s.invitaciones_virtuales || 0)}</strong><span>Invitaciones virtuales</span></button>
+        <button class="stat" type="button" data-filter="regalos"><strong>${Number(s.total_regalos || 0)}</strong><span>Regalos</span></button>
       </div>
       <div class="toolbar"><h3>Personas invitadas</h3><input id="search" type="search" placeholder="Buscar persona o familia…"></div>
       <div class="table-wrap">
         <table><thead><tr><th>Familia / invitación</th><th>Integrantes</th><th>Asistencia</th><th>Enlace</th><th>Gestionar</th></tr></thead><tbody id="guest-rows"></tbody></table>
       </div>
       <div class="toolbar"><h3>Regalos sugeridos (${gifts.length})</h3></div>
-      <div class="table-wrap"><table><thead><tr><th>Regalo</th><th>Estado</th></tr></thead><tbody>${gifts.map(g => `<tr><td>${escapeHtml(removeEmojis(g.nombre))}</td><td>${escapeHtml(g.estado)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="table-wrap" id="gifts-table"><table><thead><tr><th>Regalo</th><th>Estado</th></tr></thead><tbody>${gifts.map(g => `<tr><td>${escapeHtml(removeEmojis(g.nombre))}</td><td>${escapeHtml(g.estado)}</td></tr>`).join("")}</tbody></table></div>
     </section>`;
   document.querySelector("#logout").addEventListener("click", async () => { await supabase.auth.signOut(); renderLogin(); });
   document.querySelector("#search").addEventListener("input", renderGuestRows);
+  document.querySelectorAll("[data-filter]").forEach(card => card.addEventListener("click", () => {
+    const filter = card.dataset.filter;
+    if (filter === "regalos") { document.querySelector("#gifts-table").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    window.__matiasGuestFilter = window.__matiasGuestFilter === filter ? "all" : filter;
+    document.querySelectorAll("[data-filter]").forEach(item => item.classList.toggle("active", item.dataset.filter === window.__matiasGuestFilter));
+    renderGuestRows();
+  }));
   renderGuestRows();
 }
 
