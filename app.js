@@ -370,7 +370,7 @@ function openWhatsApp(invitationId) {
   if (!phone) return alert("Primero registra un número de WhatsApp válido.");
   const link = invitationUrl(invitation);
   const name = invitation.nombre_invitacion || "familia";
-  const message = "¡Hola, " + name + "! 💙\n\nCon mucha alegría queremos invitarte al Baby Shower de Matías.\n\n📅 Sábado 16 de enero de 2027\n🕒 3:00 p. m.\n📍 Casas del Prado, calle 168 # 65-50, salón comunal, Bogotá.\n\nPuedes consultar tu invitación y confirmar tu asistencia aquí:\n" + link + "\n\n¡Esperamos compartir este momento tan especial contigo! 🧸🎈";
+  const message = "¡Hola, " + name + "! 🧸💙\n\nTenemos una noticia muy bonita que queremos compartir contigo: ¡muy pronto llegará Matías! ✨\n\nNos hace mucha ilusión celebrar este momento tan especial y nos encantaría contar con tu compañía en su Baby Shower.\n\n🎈 Sábado 16 de enero de 2027\n🕒 3:00 p. m.\n📍 Casas del Prado, calle 168 # 65-50, salón comunal, Bogotá.\n\nEn el siguiente enlace encontrarás tu invitación personalizada. Allí podrás revisar los nombres de las personas invitadas y confirmar, una por una, quiénes nos acompañarán.\n\n💙 Consulta tu invitación aquí:\n" + link + "\n\nPor favor, registra tu respuesta antes del 5 de enero de 2027.\n\n¡Será una alegría compartir contigo la llegada de nuestro pequeño Matías!\n\nCon cariño,\nLa familia de Matías 🧸⭐";
   const url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
   window.open(url, "_blank", "noopener,noreferrer");
 }
