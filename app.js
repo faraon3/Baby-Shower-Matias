@@ -243,18 +243,26 @@ async function updateInvitationName(id, name) {
     const accessToken = sessionData?.session?.access_token;
     if (!accessToken) return alert("La sesión expiró. Cierra sesión e ingresa nuevamente.");
 
+    const payload = {
+      p_id: String(id).trim(),
+      p_nombre: cleanName
+    };
+    const jsonBody = JSON.stringify(payload);
+    if (!jsonBody || jsonBody === "{}") {
+      return alert("No se pudo preparar la información del cambio. Vuelve a intentarlo.");
+    }
+
     const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/admin_renombrar_invitacion", {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
+        "Content-Type": "application/json; charset=utf-8",
         "Accept": "application/json",
+        "Accept-Profile": "public",
+        "Content-Profile": "public",
         "apikey": SUPABASE_ANON_KEY,
         "Authorization": "Bearer " + accessToken
       },
-      body: JSON.stringify({
-        p_id: String(id),
-        p_nombre: cleanName
-      })
+      body: new Blob([jsonBody], { type: "application/json" })
     });
 
     const raw = await response.text();
