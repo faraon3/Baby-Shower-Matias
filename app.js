@@ -119,11 +119,13 @@ async function signIn(event) {
 async function loadAdmin() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return renderLogin();
-  const { data: admin, error: adminError } = await supabase
-    .from("admin_users").select("user_id").eq("user_id", user.id).maybeSingle();
-  if (adminError || !admin) {
+  // Verificar el permiso mediante una función SECURITY DEFINER.
+  // Evita depender de una consulta directa a admin_users desde el navegador.
+  const { data: isAdmin, error: adminError } = await supabase.rpc("is_admin");
+  if (adminError || isAdmin !== true) {
     await supabase.auth.signOut();
-    return setError("Esta cuenta no tiene permisos de administración.");
+    return setError("Esta cuenta no tiene permisos de administración. " +
+      (adminError ? "No se pudo verificar el permiso: " + adminError.message : ""));
   }
   const [summaryResult, invitationsResult, guestsResult, giftsResult] = await Promise.all([
     supabase.rpc("admin_resumen_evento"),
