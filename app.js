@@ -234,14 +234,44 @@ async function editInvitationName(element) {
 }
 
 async function updateInvitationName(id, name) {
-  if (!name) return alert("El nombre de la invitación no puede quedar vacío.");
-  const { data, error } = await supabase.rpc("admin_renombrar_invitacion", {
-    p_id: String(id),
-    p_nombre: name
-  });
-  if (error) return alert("No se pudo guardar el nombre de la invitación: " + error.message + (error.code ? " [" + error.code + "]" : ""));
-  if (!data || data.success !== true) return alert(data?.message || "No se pudo actualizar la invitación.");
-  await loadAdmin();
+  const cleanName = String(name || "").trim();
+  if (!cleanName) return alert("El nombre de la invitación no puede quedar vacío.");
+
+  try {
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    const accessToken = sessionData?.session?.access_token;
+    if (!accessToken) return alert("La sesión expiró. Cierra sesión e ingresa nuevamente.");
+
+    const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/admin_renombrar_invitacion", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + accessToken
+      },
+      body: JSON.stringify({
+        p_id: String(id),
+        p_nombre: cleanName
+      })
+    });
+
+    const raw = await response.text();
+    let result = null;
+    try { result = raw ? JSON.parse(raw) : null; } catch { result = raw; }
+
+    if (!response.ok) {
+      const detail = typeof result === "string" ? result : (result?.message || result?.details || result?.hint || JSON.stringify(result));
+      return alert("Supabase rechazó el cambio (" + response.status + "): " + detail);
+    }
+    if (!result || result.success !== true) {
+      return alert(result?.message || "Supabase respondió, pero no confirmó el cambio.");
+    }
+    await loadAdmin();
+  } catch (error) {
+    alert("No se pudo guardar el nombre: " + (error?.message || String(error)));
+  }
 }
 
 async function updateGuest(id, state) {
