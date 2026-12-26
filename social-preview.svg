@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#092c50"/><stop offset="1" stop-color="#167b8b"/></linearGradient>
+ <linearGradient id="cloud" x2="0" y2="1"><stop stop-color="#fffdf3"/><stop offset="1" stop-color="#e6f1ef"/></linearGradient>
+ <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#ffe5a0"/><stop offset="1" stop-color="#d79b36"/></linearGradient>
+ <filter id="shadow"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#00172b" flood-opacity=".3"/></filter>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<g fill="#f5d58b"><circle cx="70" cy="78" r="8"/><circle cx="1100" cy="90" r="6"/><circle cx="1040" cy="530" r="9"/><path d="M102 190l10 22 22 10-22 10-10 22-10-22-22-10 22-10z"/><path d="M1080 220l8 18 18 8-18 8-8 18-8-18-18-8 18-8z"/></g>
+<g fill="#d8eff4" opacity=".95"><ellipse cx="115" cy="570" rx="160" ry="65"/><ellipse cx="280" cy="590" rx="150" ry="55"/><ellipse cx="1050" cy="590" rx="210" ry="65"/></g>
+<g transform="translate(120 170)" filter="url(#shadow)">
+ <ellipse cx="130" cy="250" rx="125" ry="120" fill="#b8753d"/>
+ <circle cx="130" cy="125" r="105" fill="#c98a50"/>
+ <circle cx="45" cy="55" r="38" fill="#c98a50"/><circle cx="215" cy="55" r="38" fill="#c98a50"/>
+ <circle cx="45" cy="55" r="19" fill="#e9b77d"/><circle cx="215" cy="55" r="19" fill="#e9b77d"/>
+ <ellipse cx="130" cy="153" rx="70" ry="57" fill="#f5dfc0"/>
+ <circle cx="97" cy="119" r="10" fill="#142f49"/><circle cx="164" cy="119" r="10" fill="#142f49"/>
+ <ellipse cx="130" cy="145" rx="13" ry="10" fill="#56331f"/><path d="M116 165q14 18 28 0" fill="none" stroke="#56331f" stroke-width="6" stroke-linecap="round"/>
+ <path d="M30 50q100-85 200 0" fill="none" stroke="#5c3824" stroke-width="22" stroke-linecap="round"/>
+ <path d="M80 39l-10-55q60-35 120 0l-10 55" fill="#5c3824" stroke="#dca64e" stroke-width="8"/>
+ <g fill="none" stroke="#e6bd62" stroke-width="9"><rect x="62" y="24" width="65" height="39" rx="18"/><rect x="135" y="24" width="65" height="39" rx="18"/></g>
+ <path d="M30 225q100 65 200 0l-12 55q-88 56-176 0z" fill="#123e69"/><g fill="#fff"><path d="M75 242l5 12 13 1-10 8 3 12-11-7-11 7 3-12-10-8 13-1z"/></g>
+</g>
+<g transform="translate(850 100)" filter="url(#shadow)">
+ <path d="M90 65Q190-20 290 65L260 245H120Z" fill="#f5f2df" stroke="#d6aa54" stroke-width="8"/>
+ <path d="M90 65Q190-20 290 65L270 130H110Z" fill="#41b3bd"/>
+ <path d="M120 245h140l-15 32h-110z" fill="#c68b42"/>
+ <path d="M145 277l-25 85m110-85 25 85" stroke="#e5d2a4" stroke-width="5"/>
+ <rect x="120" y="360" width="140" height="100" rx="12" fill="#c68b42" stroke="#f5d58b" stroke-width="5"/>
+</g>
+<g filter="url(#shadow)">
+ <rect x="330" y="115" width="560" height="390" rx="48" fill="url(#cloud)" stroke="#f2d28b" stroke-width="7"/>
+ <path d="M380 150q-40-40-75 0m600 310q45 40 75 0" fill="none" stroke="#d9b66d" stroke-width="4" stroke-dasharray="8 10"/>
+ <text x="610" y="225" text-anchor="middle" font-family="Trebuchet MS,Arial,sans-serif" font-size="38" font-weight="700" fill="#1b4567">BABY SHOWER</text>
+ <text x="610" y="330" text-anchor="middle" font-family="Trebuchet MS,Arial,sans-serif" font-size="92" font-weight="800" fill="#0d3154">MATÍAS</text>
+ <rect x="430" y="365" width="360" height="66" rx="18" fill="#45b8c0"/>
+ <text x="610" y="409" text-anchor="middle" font-family="Trebuchet MS,Arial,sans-serif" font-size="34" font-weight="700" fill="#fff">SOTO HERRERA</text>
+ <text x="610" y="470" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" fill="#b47b2e">Una dulce aventura está por comenzar ✦</text>
+</g>
+</svg>
