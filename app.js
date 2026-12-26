@@ -98,8 +98,7 @@ async function loadInvitation() {
           <div class="info address-info" style="grid-column:1/-1"><small>Dirección del evento</small><strong class="address">${escapeHtml(eventAddress)}</strong><div class="map-actions"><a class="map-link google" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(eventAddress)}"><img class="map-logo google-logo" src="./assets/google-maps.webp" alt="" aria-hidden="true"><span>Google Maps</span></a><a class="map-link waze" target="_blank" rel="noopener" href="https://waze.com/ul?q=${encodeURIComponent(eventAddress)}&navigate=yes"><img class="map-logo waze-logo" src="./assets/waze.webp" alt="" aria-hidden="true"><span>Waze</span></a></div></div>
         </div>
         <div class="guest-list">
-          <div class="section-kicker">PERSONAS INVITADAS · CONFIRMA UNA POR UNA</div>
-          <p class="muted">Puedes responder por todos los integrantes de tu familia. Cualquier adulto con este enlace podrá consultar y actualizar estas respuestas.</p>
+          
           <div class="guest-response-list">
             ${personas.map(p => `<div class="guest-response"><span class="guest-response-name">${escapeHtml(removeEmojis(p.nombre))}</span><div class="guest-choice-group" role="group" aria-label="Confirmación de ${escapeHtml(removeEmojis(p.nombre))}"><button type="button" class="guest-choice attend ${p.estado === "confirmado" ? "is-selected" : ""}" data-person-id="${escapeHtml(p.id)}" data-state="confirmado" ${deadlinePassed ? "disabled" : ""}>Sí, asistiré</button><button type="button" class="guest-choice decline ${p.estado === "no_asiste" ? "is-selected" : ""}" data-person-id="${escapeHtml(p.id)}" data-state="no_asiste" ${deadlinePassed ? "disabled" : ""}>No podré asistir</button></div></div>`).join("")}
           </div>
