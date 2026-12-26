@@ -114,7 +114,8 @@ async function confirmInvitation() {
   if (error || !data?.success) {
     button.disabled = false;
     button.textContent = "Confirmar asistencia";
-    feedback.innerHTML = '<div class="error">No pudimos registrar la confirmación. Inténtalo nuevamente o contacta a los anfitriones.</div>';
+    const errorMessage = data?.mensaje || error?.message || "No pudimos registrar la confirmación. Inténtalo nuevamente o contacta a los anfitriones.";
+    feedback.innerHTML = '<div class="error">' + escapeHtml(errorMessage) + '</div>';
     return;
   }
   feedback.innerHTML = '<div class="notice">¡Gracias! Tu invitación quedó confirmada. Nos alegra contar contigo.</div>';
