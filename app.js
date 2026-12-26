@@ -157,9 +157,6 @@ async function loadAdmin() {
       <div class="table-wrap">
         <table><thead><tr><th>Persona</th><th>Invitación</th><th>Estado</th><th>Actualizar</th></tr></thead><tbody id="guest-rows"></tbody></table>
       </div>
-      <div class="toolbar"><h3>Editar nombres de invitación (${invitations.length})</h3><input id="invite-search" type="search" placeholder="Buscar invitación…"></div>
-      <p class="muted">Puedes corregir el nombre de una persona o familia y guardar el cambio. El enlace se copia desde la fila de cada invitado.</p>
-      <div class="table-wrap"><table><thead><tr><th>Familia / invitación</th><th>Tipo</th><th>Estado</th><th>Enlace</th></tr></thead><tbody id="invitation-rows"></tbody></table></div>
       <div class="toolbar"><h3>Regalos sugeridos (${gifts.length})</h3></div>
       <div class="table-wrap"><table><thead><tr><th>Regalo</th><th>Estado</th></tr></thead><tbody>${gifts.map(g => `<tr><td>${escapeHtml(g.nombre)}</td><td>${escapeHtml(g.estado)}</td></tr>`).join("")}</tbody></table></div>
     </section>`;
@@ -188,20 +185,26 @@ function renderInvitationRows() {
 function renderGuestRows() {
   const { invitations, guests } = window.__matiasAdmin;
   const q = document.querySelector("#search").value.toLocaleLowerCase("es");
-  const names = new Map(invitations.map(i => [i.id, i.nombre_invitacion]));
-  const rows = guests.filter(g => (g.nombre + " " + (names.get(g.invitacion_id) || "")).toLocaleLowerCase("es").includes(q));
-  document.querySelector("#guest-rows").innerHTML = rows.map(g => `
+  const inviteMap = new Map(invitations.map(i => [i.id, i]));
+  const rows = guests.filter(g => (g.nombre + " " + (inviteMap.get(g.invitacion_id)?.nombre_invitacion || "")).toLocaleLowerCase("es").includes(q));
+  document.querySelector("#guest-rows").innerHTML = rows.map(g => {
+    const inv = inviteMap.get(g.invitacion_id) || {};
+    const virtual = String(inv.tipo || "").toLowerCase().includes("virtual");
+    const typeIcon = virtual ? "💻" : "🏠";
+    const statusInfo = g.estado === "confirmado" ? ["✅","Confirmado"] : g.estado === "no_asiste" ? ["❌","No asiste"] : ["⏳","Pendiente"];
+    return `
     <tr>
-      <td>${escapeHtml(g.nombre)}</td>
-      <td>${escapeHtml(names.get(g.invitacion_id) || "")}</td>
-      <td><span class="status ${escapeHtml(g.estado)}">${escapeHtml(g.estado)}</span></td>
+      <td><span class="editable-name" data-edit-guest="${g.id}" title="Doble clic para editar">${escapeHtml(g.nombre)}</span></td>
+      <td><span title="${virtual ? "Invitación virtual" : "Invitación presencial"}">${typeIcon} ${escapeHtml(inv.nombre_invitacion || "")}</span></td>
+      <td><span class="status ${escapeHtml(g.estado)}" title="${statusInfo[1]}">${statusInfo[0]}</span></td>
       <td><div class="row-actions">
-        <button class="small-btn secondary" data-id="${g.id}" data-state="confirmado">Confirmar</button>
-        <button class="small-btn danger" data-id="${g.id}" data-state="no_asiste">No asiste</button>
-        <button class="small-btn secondary" data-id="${g.id}" data-state="pendiente">Pendiente</button>
-        <button class="small-btn secondary" data-copy-invite="${escapeHtml(invitations.find(i => i.id === g.invitacion_id)?.codigo || "")}" ${invitations.find(i => i.id === g.invitacion_id)?.codigo ? "" : "disabled"}>Copiar enlace</button>
+        <button class="small-btn secondary icon-btn" title="Confirmar asistencia" aria-label="Confirmar asistencia" data-id="${g.id}" data-state="confirmado">✅</button>
+        <button class="small-btn danger icon-btn" title="No asiste" aria-label="No asiste" data-id="${g.id}" data-state="no_asiste">❌</button>
+        <button class="small-btn secondary icon-btn" title="Pendiente" aria-label="Pendiente" data-id="${g.id}" data-state="pendiente">⏳</button>
+        <button class="small-btn secondary icon-btn" title="Copiar enlace" aria-label="Copiar enlace" data-copy-invite="${escapeHtml(inv.codigo || "")}" ${inv.codigo ? "" : "disabled"}>🔗</button>
       </div></td>
-    </tr>`).join("");
+    </tr>`;
+  }).join("");
   document.querySelectorAll("[data-id][data-state]").forEach(button =>
     button.addEventListener("click", () => updateGuest(button.dataset.id, button.dataset.state)));
   document.querySelectorAll("[data-copy-invite]").forEach(button => button.addEventListener("click", async () => {
@@ -209,6 +212,17 @@ function renderGuestRows() {
     try { await navigator.clipboard.writeText(url); button.textContent = "¡Copiado!"; }
     catch { prompt("Copia este enlace:", url); }
   }));
+  document.querySelectorAll("[data-edit-guest]").forEach(name => name.addEventListener("dblclick", () => editGuestName(name)));
+}
+
+async function editGuestName(element) {
+  const id = element.dataset.editGuest;
+  const current = element.textContent.trim();
+  const value = prompt("Modificar nombre de la persona:", current);
+  if (value === null || value.trim() === "" || value.trim() === current) return;
+  const { error } = await supabase.from("invitados").update({ nombre: value.trim() }).eq("id", id);
+  if (error) return alert("No se pudo guardar el nombre: " + error.message);
+  await loadAdmin();
 }
 
 async function updateInvitationName(id, name) {
