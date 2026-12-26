@@ -170,7 +170,7 @@ async function loadGiftCatalog() {
             </div>
             <div class="gift-card-body">
               <h3>${escapeHtml(g.nombre)}</h3>
-              <p class="gift-reference-note">Imagen de referencia; el producto puede variar.</p>
+              <p class="gift-reference-note">Imagen de referencia. No se requiere este producto exacto.</p>
               ${g.descripcion ? `<p>${escapeHtml(g.descripcion)}</p>` : ""}
               <p class="muted gift-quantity">Disponibles: <strong>${defined ? available + " de " + total : "por definir"}</strong>${defined ? " · Reservados: " + reserved : ""}</p>
               ${mine ? '<button class="secondary gift-select-button gift-cancel-button" type="button" data-cancel-gift-id="' + escapeHtml(g.id) + '">Cambiar / quitar selección</button>' : '<button class="primary gift-select-button" type="button" data-gift-id="' + escapeHtml(g.id) + '" ' + (disabled ? "disabled" : "") + '>' + (soldOut ? "Agotado" : !defined ? "No disponible" : "Seleccionar 1 unidad") + '</button>'}
