@@ -319,3 +319,15 @@ body {
 @media (prefers-reduced-motion:reduce) {
   body *,body *:before,body *:after { animation:none !important;transition:none !important; }
 }
+
+
+/* Controles de seguimiento de invitaciones por WhatsApp */
+.family-summary td:nth-child(4), .family-summary td:nth-child(5) { vertical-align:middle; }
+.family-summary td:nth-child(4) button { max-width:145px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.family-summary td:nth-child(5) .row-actions { margin-top:5px; flex-wrap:wrap; }
+.family-summary td:nth-child(5) .small-btn { padding:5px 8px; font-size:.7rem; }
+.family-summary td:nth-child(5) .status { font-size:.68rem; }
+button:disabled { opacity:.42; cursor:not-allowed; }
+@media (min-width:701px) {
+  .table-wrap table { min-width:850px; }
+}
