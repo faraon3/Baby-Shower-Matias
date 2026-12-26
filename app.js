@@ -170,7 +170,7 @@ async function loadAdmin() {
   }
   const [summaryResult, invitationsResult, guestsResult, giftsResult] = await Promise.all([
     supabase.rpc("admin_resumen_evento"),
-    supabase.from("invitaciones").select("id,nombre_invitacion,codigo,tipo,estado").order("nombre_invitacion"),
+    supabase.from("invitaciones").select("id,nombre_invitacion,codigo,tipo,estado,telefono_whatsapp,estado_envio,fecha_envio").order("nombre_invitacion"),
     supabase.from("invitados").select("id,invitacion_id,nombre,estado,relacion").order("nombre"),
     supabase.from("regalos").select("id,nombre,estado").order("nombre")
   ]);
@@ -194,7 +194,7 @@ async function loadAdmin() {
       </div>
       <div class="toolbar"><h3>Personas invitadas</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="add-guest" type="button">＋ Agregar invitado</button><input id="search" type="search" placeholder="Buscar persona o familia…"></div></div>
       <div class="table-wrap">
-        <table><thead><tr><th>Familia / invitación</th><th>Integrantes</th><th>Asistencia</th><th>Enlace</th><th>Gestionar</th></tr></thead><tbody id="guest-rows"></tbody></table>
+        <table><thead><tr><th>Familia / invitación</th><th>Integrantes</th><th>Asistencia</th><th>WhatsApp</th><th>Envío</th><th>Enlace</th><th>Gestionar</th></tr></thead><tbody id="guest-rows"></tbody></table>
       </div>
       <div class="toolbar"><h3>Regalos sugeridos (${gifts.length})</h3></div>
       <div class="table-wrap" id="gifts-table"><table><thead><tr><th>Regalo</th><th>Estado</th></tr></thead><tbody>${gifts.map(g => `<tr><td>${escapeHtml(removeEmojis(g.nombre))}</td><td>${escapeHtml(g.estado)}</td></tr>`).join("")}</tbody></table></div>
@@ -277,6 +277,8 @@ function renderGuestRows() {
       <td><span class="editable-name" data-edit-invitation="${inv.id || ""}" title="Doble clic para editar grupo">${escapeHtml(removeEmojis(label))}</span></td>
       <td>${members.length}</td>
       <td><span class="status ${statusClass}">${status}</span><small class="group-count">${confirmed} confirmados · ${pending} pendientes · ${absent} no asisten</small></td>
+      <td><button class="small-btn secondary" type="button" data-edit-phone="${inv.id || ""}">${inv.telefono_whatsapp ? escapeHtml(inv.telefono_whatsapp) : "＋ Añadir número"}</button></td>
+      <td><span class="status ${inv.estado_envio === "enviado" ? "confirmado" : "pendiente"}">${inv.estado_envio === "enviado" ? "Enviado" : "Pendiente"}</span><div class="row-actions"><button class="small-btn secondary" type="button" data-whatsapp="${escapeHtml(inv.id || "")}" ${inv.codigo && inv.telefono_whatsapp ? "" : "disabled"}>WhatsApp</button>${inv.estado_envio === "enviado" ? "" : `<button class="small-btn secondary" type="button" data-mark-sent="${escapeHtml(inv.id || "")}" ${inv.telefono_whatsapp ? "" : "disabled"}>Marcar</button>`}</div></td>
       <td><button class="small-btn secondary icon-btn" title="Copiar enlace" aria-label="Copiar enlace" data-copy-invite="${codeAttr}" ${inv.codigo ? "" : "disabled"}>🔗</button></td>
       <td>${members.length > 1
         ? `<button class="small-btn secondary manage-btn" type="button" data-toggle-group="${escapeHtml(key)}">Gestionar ▾</button>`
@@ -287,7 +289,7 @@ function renderGuestRows() {
           </div>`}
       </td>
     </tr>
-    ${members.length > 1 ? `<tr class="family-details" data-group-details="${escapeHtml(key)}" hidden><td colspan="5"><div class="family-details-inner"><strong>Integrantes de ${escapeHtml(removeEmojis(label))}</strong>${details}</div></td></tr>` : ""}`;
+    ${members.length > 1 ? `<tr class="family-details" data-group-details="${escapeHtml(key)}" hidden><td colspan="7"><div class="family-details-inner"><strong>Integrantes de ${escapeHtml(removeEmojis(label))}</strong>${details}</div></td></tr>` : ""}`;
   }).join("");
 
   document.querySelectorAll("[data-id][data-state]").forEach(button =>
@@ -303,10 +305,58 @@ function renderGuestRows() {
     row.hidden = !row.hidden;
     button.textContent = row.hidden ? "Gestionar ▾" : "Cerrar ▴";
   }));
+  document.querySelectorAll("[data-edit-phone]").forEach(button => button.addEventListener("click", () => editWhatsAppPhone(button.dataset.editPhone)));
+  document.querySelectorAll("[data-whatsapp]").forEach(button => button.addEventListener("click", () => openWhatsApp(button.dataset.whatsapp)));
+  document.querySelectorAll("[data-mark-sent]").forEach(button => button.addEventListener("click", () => markWhatsAppSent(button.dataset.markSent)));
   document.querySelectorAll("[data-edit-guest]").forEach(name => name.addEventListener("dblclick", () => editGuestName(name)));
   document.querySelectorAll("[data-edit-invitation]").forEach(name => name.addEventListener("dblclick", () => editInvitationName(name)));
 }
 
+function invitationUrl(invitation) {
+  return location.origin + location.pathname + "?codigo=" + encodeURIComponent(invitation.codigo || "");
+}
+
+function normalizeWhatsAppPhone(value) {
+  let digits = String(value || "").replace(/\\D/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (digits.length === 10 && digits.startsWith("3")) digits = "57" + digits;
+  return digits;
+}
+
+async function editWhatsAppPhone(invitationId) {
+  const invitation = window.__matiasAdmin.invitations.find(item => String(item.id) === String(invitationId));
+  if (!invitation) return;
+  const value = prompt("Número de WhatsApp con indicativo de país si aplica. Para Colombia puedes escribir 3001234567:", invitation.telefono_whatsapp || "");
+  if (value === null) return;
+  const phone = value.trim();
+  const digits = normalizeWhatsAppPhone(phone);
+  if (phone && (digits.length < 10 || digits.length > 15)) return alert("El número parece incompleto. Revisa el indicativo y los dígitos.");
+  const { error } = await supabase.from("invitaciones").update({ telefono_whatsapp: phone || null }).eq("id", invitationId);
+  if (error) return alert("No se pudo guardar el teléfono: " + error.message);
+  await loadAdmin();
+}
+
+function openWhatsApp(invitationId) {
+  const invitation = window.__matiasAdmin.invitations.find(item => String(item.id) === String(invitationId));
+  if (!invitation) return;
+  const phone = normalizeWhatsAppPhone(invitation.telefono_whatsapp);
+  if (!phone) return alert("Primero registra un número de WhatsApp válido.");
+  const link = invitationUrl(invitation);
+  const name = invitation.nombre_invitacion || "familia";
+  const message = "¡Hola, " + name + "! 💙\\n\\nCon mucha alegría queremos invitarte al Baby Shower de Matías.\\n\\n📅 Sábado 16 de enero de 2027\\n🕒 3:00 p. m.\\n📍 Casas del Prado, calle 168 # 65-50, salón comunal, Bogotá.\\n\\nPuedes consultar tu invitación y confirmar tu asistencia aquí:\\n" + link + "\\n\\n¡Esperamos compartir este momento tan especial contigo! 🧸🎈";
+  const url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
+async function markWhatsAppSent(invitationId) {
+  const invitation = window.__matiasAdmin.invitations.find(item => String(item.id) === String(invitationId));
+  if (!invitation) return;
+  if (!invitation.telefono_whatsapp) return alert("Registra primero el número de WhatsApp.");
+  if (!confirm("¿Confirmas que ya enviaste la invitación a " + (invitation.nombre_invitacion || "este invitado") + "?")) return;
+  const { error } = await supabase.from("invitaciones").update({ estado_envio: "enviado", fecha_envio: new Date().toISOString() }).eq("id", invitationId);
+  if (error) return alert("No se pudo actualizar el estado de envío: " + error.message);
+  await loadAdmin();
+}
 async function editGuestName(element) {
   const id = element.dataset.editGuest;
   const current = element.textContent.trim();
