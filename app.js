@@ -408,6 +408,79 @@ async function loadAdmin() {
 }
 
 
+
+async function editGiftFlow(gift = null) {
+  const name = prompt("Nombre del regalo:", gift?.nombre || "");
+  if (name === null) return;
+  if (!name.trim()) return alert("Escribe el nombre del regalo.");
+  const description = prompt("Descripción:", gift?.descripcion || "") ;
+  if (description === null) return;
+  const category = prompt("Categoría:", gift?.categoria || "") ;
+  if (category === null) return;
+  const quantityText = prompt("Cantidad total disponible (número entero):", String(gift?.cantidad_total ?? 1));
+  if (quantityText === null) return;
+  const quantity = Number(quantityText);
+  if (!Number.isInteger(quantity) || quantity < 1) return alert("La cantidad debe ser un número entero mayor que cero.");
+
+  const picker = document.createElement("input");
+  picker.type = "file";
+  picker.accept = "image/jpeg,image/png,image/webp";
+  picker.multiple = true;
+  const choose = confirm("¿Deseas agregar fotografías ahora?\n\nAceptar: seleccionar una o varias imágenes.\nCancelar: guardar sin agregar imágenes.");
+  let files = [];
+  if (choose) {
+    const selected = await new Promise(resolve => {
+      picker.addEventListener("change", () => resolve([...picker.files]));
+      picker.click();
+    });
+    files = selected;
+  }
+  const feedback = document.querySelector("#gift-admin-feedback");
+  if (feedback) feedback.innerHTML = '<div class="notice">Guardando regalo…</div>';
+  const payload = { nombre: name.trim(), descripcion: description.trim(), categoria: category.trim(), cantidad_total: quantity };
+  let giftId = gift?.id;
+  if (giftId) {
+    const { error } = await supabase.from("regalos").update(payload).eq("id", giftId);
+    if (error) return alert("No se pudo actualizar el regalo: " + error.message);
+  } else {
+    const { data, error } = await supabase.from("regalos").insert(payload).select("id").single();
+    if (error) return alert("No se pudo crear el regalo: " + error.message);
+    giftId = data.id;
+  }
+  const uploaded = [...(gift?.image_urls || (gift?.image_url ? [gift.image_url] : []))];
+  for (const file of files) {
+    if (file.size > 5 * 1024 * 1024) return alert("La imagen " + file.name + " supera el límite de 5 MB.");
+    const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const path = giftId + "/" + crypto.randomUUID() + "." + ext;
+    const { error } = await supabase.storage.from("regalos-matias").upload(path, file, { upsert: false, contentType: file.type });
+    if (error) return alert("El regalo se guardó, pero falló la carga de una imagen: " + error.message);
+    const { data: publicData } = supabase.storage.from("regalos-matias").getPublicUrl(path);
+    uploaded.push(publicData.publicUrl);
+  }
+  const { error: imageError } = await supabase.from("regalos").update({
+    image_urls: uploaded,
+    image_url: uploaded[0] || null
+  }).eq("id", giftId);
+  if (imageError) return alert("El regalo se guardó, pero no se pudieron asociar las imágenes: " + imageError.message);
+  await loadAdmin();
+  const msg = document.querySelector("#gift-admin-feedback");
+  if (msg) msg.innerHTML = '<div class="notice">El regalo se guardó correctamente.</div>';
+}
+
+async function deleteGift(giftId) {
+  const gift = (window.__matiasAdmin?.gifts || []).find(g => g.id === giftId);
+  if (!gift) return;
+  if (!confirm('¿Eliminar definitivamente "' + gift.nombre + '"? Esta acción no se puede deshacer.')) return;
+  const { count, error: countError } = await supabase.from("reservas_regalos").select("id", { count: "exact", head: true }).eq("regalo_id", giftId);
+  if (countError) return alert("No se pudo verificar si tiene reservas: " + countError.message);
+  if (count > 0) return alert("No se puede eliminar este regalo porque tiene " + count + " reserva(s). Primero deben cancelarse desde la gestión de reservas.");
+  const { error } = await supabase.from("regalos").delete().eq("id", giftId);
+  if (error) return alert("No se pudo eliminar el regalo: " + error.message);
+  await loadAdmin();
+  const feedback = document.querySelector("#gift-admin-feedback");
+  if (feedback) feedback.innerHTML = '<div class="notice">El regalo fue eliminado.</div>';
+}
+
 function exportAttendanceCsv() {
   const { invitations, guests } = window.__matiasAdmin || {};
   if (!Array.isArray(guests) || !guests.length) {
