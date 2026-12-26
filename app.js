@@ -180,6 +180,9 @@ async function loadAdmin() {
   const invitations = invitationsResult.data || [];
   const guests = guestsResult.data || [];
   const gifts = giftsResult.data || [];
+  const enviados = invitations.filter(i => i.estado_envio === "enviado").length;
+  const pendientesEnvio = invitations.filter(i => i.estado_envio !== "enviado" && !!i.telefono_whatsapp).length;
+  const sinTelefono = invitations.filter(i => !i.telefono_whatsapp).length;
   window.__matiasAdmin = { invitations, guests, gifts };
   app.innerHTML = `
     <section class="panel-card" style="width:min(100%,900px)">
@@ -191,6 +194,9 @@ async function loadAdmin() {
         <button class="stat" type="button" data-filter="presencial"><strong>${Number(s.personas_presenciales || 0)}</strong><span>Personas presenciales</span></button>
         <button class="stat" type="button" data-filter="virtual"><strong>${Number(s.invitaciones_virtuales || 0)}</strong><span>Invitaciones virtuales</span></button>
         <button class="stat" type="button" data-filter="regalos"><strong>${Number(s.total_regalos || 0)}</strong><span>Regalos</span></button>
+        <button class="stat" type="button" data-filter="enviado"><strong>${enviados}</strong><span>WhatsApp enviados</span></button>
+        <button class="stat" type="button" data-filter="envio_pendiente"><strong>${pendientesEnvio}</strong><span>Listos por enviar</span></button>
+        <button class="stat" type="button" data-filter="sin_telefono"><strong>${sinTelefono}</strong><span>Sin teléfono</span></button>
       </div>
       <div class="toolbar"><h3>Personas invitadas</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="add-guest" type="button">＋ Agregar invitado</button><input id="search" type="search" placeholder="Buscar persona o familia…"></div></div>
       <div class="table-wrap">
@@ -245,6 +251,9 @@ function renderGuestRows() {
     if (activeFilter === "virtual" && !isVirtual) return false;
     if (activeFilter === "presencial" && isVirtual) return false;
     if (["confirmado", "pendiente", "no_asiste"].includes(activeFilter) && !group.guests.some(g => g.estado === activeFilter)) return false;
+    if (activeFilter === "enviado" && group.invitation.estado_envio !== "enviado") return false;
+    if (activeFilter === "envio_pendiente" && (group.invitation.estado_envio === "enviado" || !group.invitation.telefono_whatsapp)) return false;
+    if (activeFilter === "sin_telefono" && group.invitation.telefono_whatsapp) return false;
     const label = group.invitation.nombre_invitacion || group.guests.map(g => g.nombre).join(" ");
     return (label + " " + group.guests.map(g => g.nombre).join(" ")).toLocaleLowerCase("es").includes(q);
   });
