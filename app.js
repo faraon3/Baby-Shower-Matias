@@ -206,7 +206,12 @@ function renderGuestRows() {
     groups.get(key).guests.push(g);
   });
 
+  const activeFilter = window.__matiasGuestFilter || "all";
   const filtered = [...groups.entries()].filter(([key, group]) => {
+    const isVirtual = String(group.invitation.tipo || "").toLowerCase().includes("virtual");
+    if (activeFilter === "virtual" && !isVirtual) return false;
+    if (activeFilter === "presencial" && isVirtual) return false;
+    if (["confirmado", "pendiente", "no_asiste"].includes(activeFilter) && !group.guests.some(g => g.estado === activeFilter)) return false;
     const label = group.invitation.nombre_invitacion || group.guests.map(g => g.nombre).join(" ");
     return (label + " " + group.guests.map(g => g.nombre).join(" ")).toLocaleLowerCase("es").includes(q);
   });
