@@ -5,6 +5,13 @@ const SUPABASE_ANON_KEY = "sb_publishable_2GGnl4RYi7T5oid6hn_8EA_29AzFfXo";
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const app = document.querySelector("#app");
 
+// Elimina emojis y caracteres de unión/variación para evitar problemas de codificación en nombres.
+const removeEmojis = (value = "") => String(value)
+  .normalize("NFC")
+  .replace(/[\\p{Extended_Pictographic}\\p{Regional_Indicator}\\uFE0F\\u200D\\u20E3]/gu, "")
+  .replace(/\\s{2,}/g, " ")
+  .trim();
+
 const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, c => ({
   "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
 }[c]));
@@ -218,8 +225,10 @@ async function editGuestName(element) {
   const id = element.dataset.editGuest;
   const current = element.textContent.trim();
   const value = prompt("Modificar nombre de la persona:", current);
-  if (value === null || value.trim() === "" || value.trim() === current) return;
-  const { error } = await supabase.from("invitados").update({ nombre: value.trim() }).eq("id", id);
+  if (value === null) return;
+  const cleanName = removeEmojis(value);
+  if (!cleanName || cleanName === current) return;
+  const { error } = await supabase.from("invitados").update({ nombre: cleanName }).eq("id", id);
   if (error) return alert("No se pudo guardar el nombre: " + error.message);
   await loadAdmin();
 }
@@ -234,7 +243,7 @@ async function editInvitationName(element) {
 }
 
 async function updateInvitationName(id, name) {
-  const cleanName = String(name || "").trim();
+  const cleanName = removeEmojis(name);
   if (!cleanName) return alert("El nombre de la invitación no puede quedar vacío.");
 
   try {
