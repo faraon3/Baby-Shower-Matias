@@ -8,7 +8,7 @@ const app = document.querySelector("#app");
 // Elimina emojis y caracteres de unión/variación para evitar problemas de codificación en nombres.
 const removeEmojis = (value = "") => String(value)
   .normalize("NFC")
-  .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D\u20E3]/gu, "")
+  .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D\u20E3\uFFFD\u25C6\u25C7]/gu, "")
   .replace(/\s{2,}/g, " ")
   .trim();
 
@@ -165,7 +165,7 @@ async function loadAdmin() {
         <table><thead><tr><th>Persona</th><th>Invitación</th><th>Estado</th><th>Actualizar</th></tr></thead><tbody id="guest-rows"></tbody></table>
       </div>
       <div class="toolbar"><h3>Regalos sugeridos (${gifts.length})</h3></div>
-      <div class="table-wrap"><table><thead><tr><th>Regalo</th><th>Estado</th></tr></thead><tbody>${gifts.map(g => `<tr><td>${escapeHtml(g.nombre)}</td><td>${escapeHtml(g.estado)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>Regalo</th><th>Estado</th></tr></thead><tbody>${gifts.map(g => `<tr><td>${escapeHtml(removeEmojis(g.nombre))}</td><td>${escapeHtml(g.estado)}</td></tr>`).join("")}</tbody></table></div>
     </section>`;
   document.querySelector("#logout").addEventListener("click", async () => { await supabase.auth.signOut(); renderLogin(); });
   document.querySelector("#search").addEventListener("input", renderGuestRows);
@@ -195,12 +195,12 @@ function renderGuestRows() {
   document.querySelector("#guest-rows").innerHTML = rows.map(g => {
     const inv = inviteMap.get(g.invitacion_id) || {};
     const virtual = String(inv.tipo || "").toLowerCase().includes("virtual");
-    const typeIcon = virtual ? "💻" : "🏠";
+    const typeLabel = virtual ? "Virtual" : "Presencial";
     const statusInfo = g.estado === "confirmado" ? ["✅","Confirmado"] : g.estado === "no_asiste" ? ["❌","No asiste"] : ["⏳","Pendiente"];
     return `
     <tr>
       <td><span class="editable-name" data-edit-guest="${g.id}" title="Doble clic para editar">${escapeHtml(g.nombre)}</span></td>
-      <td><span class="editable-name" data-edit-invitation="${inv.id || ""}" title="Doble clic para editar el nombre de la invitación">${typeIcon} ${escapeHtml(inv.nombre_invitacion || "")}</span></td>
+      <td><span class="editable-name" data-edit-invitation="${inv.id || ""}" title="Doble clic para editar el nombre de la invitación">${escapeHtml(removeEmojis(inv.nombre_invitacion || ""))}</span></td>
       <td><span class="status ${escapeHtml(g.estado)}" title="${statusInfo[1]}">${statusInfo[0]}</span></td>
       <td><div class="row-actions">
         <button class="small-btn secondary icon-btn" title="Confirmar asistencia" aria-label="Confirmar asistencia" data-id="${g.id}" data-state="confirmado">✅</button>
