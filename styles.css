@@ -857,3 +857,31 @@ body {
  .gift-row-actions{gap:3px}
  .gift-row-actions .small-btn{padding:4px 6px;font-size:.62rem}
 }
+
+
+/* Corrección de distribución: anular los anchos globales de otras tablas */
+.gift-admin-wrap{width:100%;max-width:100%;overflow-x:hidden}
+.panel-card .gift-admin-table{width:100%!important;min-width:0!important;table-layout:fixed!important}
+.panel-card .gift-admin-table th,.panel-card .gift-admin-table td{padding:7px 6px!important;overflow:hidden;vertical-align:middle}
+.panel-card .gift-admin-table th:nth-child(1),.panel-card .gift-admin-table td:nth-child(1){width:7%!important;text-align:center}
+.panel-card .gift-admin-table th:nth-child(2),.panel-card .gift-admin-table td:nth-child(2){width:38%!important;min-width:0!important}
+.panel-card .gift-admin-table th:nth-child(3),.panel-card .gift-admin-table td:nth-child(3){width:9%!important;text-align:center}
+.panel-card .gift-admin-table th:nth-child(4),.panel-card .gift-admin-table td:nth-child(4){width:9%!important;text-align:center}
+.panel-card .gift-admin-table th:nth-child(5),.panel-card .gift-admin-table td:nth-child(5){width:9%!important;text-align:center}
+.panel-card .gift-admin-table th:nth-child(6),.panel-card .gift-admin-table td:nth-child(6){width:28%!important;text-align:center}
+.panel-card .gift-admin-table .gift-name-edit{display:block;white-space:normal;overflow-wrap:break-word;word-break:normal;font-size:.76rem;line-height:1.2}
+.panel-card .gift-admin-table td small{font-size:.59rem;line-height:1.15}
+.panel-card .gift-admin-table .admin-gift-thumb{width:34px;height:30px;max-width:100%;object-fit:cover}
+.panel-card .gift-row-actions{justify-content:center;flex-wrap:wrap;gap:3px;white-space:normal}
+.panel-card .gift-row-actions .small-btn{min-height:25px;padding:4px 6px;font-size:.61rem}
+.panel-card .gift-admin-table th{white-space:normal;font-size:.64rem}
+@media(max-width:520px){
+ .panel-card .gift-admin-table th,.panel-card .gift-admin-table td{padding:6px 3px!important}
+ .panel-card .gift-admin-table th:nth-child(1),.panel-card .gift-admin-table td:nth-child(1){width:8%!important}
+ .panel-card .gift-admin-table th:nth-child(2),.panel-card .gift-admin-table td:nth-child(2){width:34%!important}
+ .panel-card .gift-admin-table th:nth-child(3),.panel-card .gift-admin-table td:nth-child(3),
+ .panel-card .gift-admin-table th:nth-child(4),.panel-card .gift-admin-table td:nth-child(4),
+ .panel-card .gift-admin-table th:nth-child(5),.panel-card .gift-admin-table td:nth-child(5){width:9%!important}
+ .panel-card .gift-admin-table th:nth-child(6),.panel-card .gift-admin-table td:nth-child(6){width:31%!important}
+ .panel-card .gift-row-actions .small-btn{font-size:.57rem;padding:4px 5px}
+}
