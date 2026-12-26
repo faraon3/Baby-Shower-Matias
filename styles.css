@@ -829,3 +829,31 @@ body {
 .small-btn.danger:disabled{opacity:.5;cursor:not-allowed}
 #gift-table td small,.table-wrap td small{display:block;color:#84929a;font-size:.72rem;margin-top:3px}
 @media(max-width:700px){.admin-gift-thumb{width:46px;height:42px}#add-gift{width:100%}}
+
+
+/* Tabla compacta de administración de regalos */
+.gift-admin-wrap{margin-top:8px;border:1px solid #e2e9ec;border-radius:12px;overflow-x:auto}
+.gift-admin-table{width:100%;min-width:590px!important;table-layout:auto;border-collapse:collapse}
+.gift-admin-table th,.gift-admin-table td{padding:7px 9px!important;vertical-align:middle;line-height:1.25}
+.gift-admin-table th{font-size:.68rem;white-space:nowrap;color:#607482;background:#f7f9fa}
+.gift-admin-table td{font-size:.76rem}
+.gift-admin-table th small{display:block;font-size:.58rem;font-weight:500;color:#8b989f}
+.gift-admin-table td:nth-child(1){width:52px;text-align:center}
+.gift-admin-table td:nth-child(2){min-width:145px;max-width:260px}
+.gift-admin-table td:nth-child(3),.gift-admin-table td:nth-child(4),.gift-admin-table td:nth-child(5){width:58px;text-align:center;font-variant-numeric:tabular-nums}
+.gift-admin-table td:nth-child(6){width:155px}
+.gift-admin-table .admin-gift-thumb{width:42px;height:36px;border-radius:7px}
+.gift-name-edit{display:inline-block;max-width:100%;font-weight:750;color:#244b64;cursor:text;white-space:normal;overflow-wrap:anywhere}
+.gift-name-edit:hover{ text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.gift-admin-table td small{display:block;margin-top:2px;font-size:.64rem;color:#89969d}
+.gift-row-actions{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.gift-row-actions .small-btn{min-height:27px;padding:4px 7px;font-size:.66rem;line-height:1.1}
+.gift-row-actions .danger{min-width:27px}
+.gift-name-input{width:100%;min-width:120px;padding:6px 8px;border:1px solid #6d9eae;border-radius:7px;font:inherit;font-size:.8rem;color:#244b64}
+#add-gift{padding:8px 13px;font-size:.78rem}
+@media(max-width:700px){
+ .gift-admin-table{min-width:560px!important}
+ .gift-admin-table th,.gift-admin-table td{padding:6px 7px!important}
+ .gift-row-actions{gap:3px}
+ .gift-row-actions .small-btn{padding:4px 6px;font-size:.62rem}
+}
