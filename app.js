@@ -28,12 +28,9 @@ if (brandLink) {
     }
     document.body.appendChild(rain);
     window.setTimeout(() => {
-      const destination = new URL(brandLink.href, window.location.href);
-      const invitationCode = new URLSearchParams(window.location.search).get("codigo");
-      if (invitationCode) destination.searchParams.set("codigo", invitationCode);
-      destination.hash = "";
-      window.location.href = destination.toString();
-    }, 1150);
+      rain.remove();
+      brandLink.dataset.animating = "false";
+    }, 1900);
   });
 }
 
