@@ -1,0 +1,200 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL = "https://llkrqmvcohtwhmxqeeep.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_2GGnl4RYi7T5oid6hn_8EA_29AzFfXo";
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const app = document.querySelector("#app");
+
+const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, c => ({
+  "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+}[c]));
+const prettyDate = value => value ? new Date(value + "T12:00:00").toLocaleDateString("es-CO", {
+  weekday:"long", day:"numeric", month:"long", year:"numeric"
+}) : "Por confirmar";
+const params = new URLSearchParams(location.search);
+const code = params.get("codigo");
+
+function setError(message) {
+  app.innerHTML = '<section class="panel-card"><div class="error">' + escapeHtml(message) + '</div></section>';
+}
+
+async function loadInvitation() {
+  if (!code) {
+    app.innerHTML = `
+      <section class="invite-card">
+        <div class="invite-hero">
+          <div class="eyebrow">Una dulce espera · 2027</div>
+          <div class="bear-mark" aria-hidden="true">🧸</div>
+          <h1>Baby Shower</h1>
+          <div class="subtitle">Celebramos la llegada de</div>
+          <h1>Matías</h1>
+          <p class="muted">Esta invitación es personal. Ingresa mediante el enlace que recibiste.</p>
+        </div>
+      </section>`;
+    return;
+  }
+  const { data, error } = await supabase.rpc("consultar_invitacion", { p_codigo: code });
+  if (error) return setError("No fue posible consultar esta invitación. Verifica el enlace o contacta a los anfitriones.");
+  if (!data || !data.invitacion) return setError("Este enlace no corresponde a una invitación válida.");
+  const inv = data.invitacion;
+  const evento = data.evento || {};
+  const personas = Array.isArray(data.personas) ? data.personas : [];
+  const allConfirmed = personas.length > 0 && personas.every(p => p.estado === "confirmado");
+  app.innerHTML = `
+    <section class="invite-card">
+      <div class="invite-hero">
+        <div class="eyebrow">Estás cordialmente invitado</div>
+        <div class="bear-mark" aria-hidden="true">🧸</div>
+        <h1>Baby Shower</h1>
+        <div class="subtitle">Para celebrar la llegada de</div>
+        <h1>${escapeHtml(evento.bebe || "Matías")}</h1>
+        <p class="muted">¡Nos llena de alegría compartir este momento contigo!</p>
+      </div>
+      <div class="invite-body">
+        <h2>Hola, ${escapeHtml(inv.nombre || "familia")} </h2>
+        <div class="event-grid">
+          <div class="info"><small>Fecha</small><strong>${escapeHtml(prettyDate(evento.fecha))}</strong></div>
+          <div class="info"><small>Hora</small><strong>${escapeHtml(String(evento.hora || "15:00").slice(0,5))}</strong></div>
+          <div class="info" style="grid-column:1/-1"><small>Lugar</small><strong class="address">${escapeHtml(evento.direccion || "")}</strong></div>
+        </div>
+        <p class="muted">Personas incluidas en esta invitación:</p>
+        <ul>${personas.map(p => `<li>${escapeHtml(p.nombre)} — ${escapeHtml(p.estado)}</li>`).join("")}</ul>
+        ${inv.mensaje ? '<p>' + escapeHtml(inv.mensaje) + '</p>' : ""}
+        <div class="actions">
+          <button class="primary" id="confirm" ${allConfirmed ? "disabled" : ""}>${allConfirmed ? "Asistencia confirmada" : "Confirmar asistencia"}</button>
+          <a class="button secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(evento.direccion || "Casas del Prado Bogotá")}">Cómo llegar</a>
+        </div>
+        <div id="feedback" aria-live="polite"></div>
+      </div>
+    </section>`;
+  document.querySelector("#confirm").addEventListener("click", confirmInvitation);
+}
+
+async function confirmInvitation() {
+  const button = document.querySelector("#confirm");
+  const feedback = document.querySelector("#feedback");
+  button.disabled = true;
+  button.textContent = "Confirmando…";
+  const { data, error } = await supabase.rpc("confirmar_invitacion", { p_codigo: code });
+  if (error || !data?.success) {
+    button.disabled = false;
+    button.textContent = "Confirmar asistencia";
+    feedback.innerHTML = '<div class="error">No pudimos registrar la confirmación. Inténtalo nuevamente o contacta a los anfitriones.</div>';
+    return;
+  }
+  feedback.innerHTML = '<div class="notice">¡Gracias! Tu invitación quedó confirmada. Nos alegra contar contigo.</div>';
+  await loadInvitation();
+}
+
+function renderLogin() {
+  app.innerHTML = `
+    <section class="panel-card">
+      <h2>Panel de administración</h2>
+      <p class="muted">Ingresa con la cuenta autorizada para gestionar las invitaciones.</p>
+      <form class="form" id="login-form">
+        <label>Correo electrónico<input type="email" id="email" autocomplete="username" required value="sotofaiber@gmail.com"></label>
+        <label>Contraseña<input type="password" id="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit">Ingresar</button>
+        <div id="login-feedback" aria-live="polite"></div>
+      </form>
+    </section>`;
+  document.querySelector("#login-form").addEventListener("submit", signIn);
+}
+
+async function signIn(event) {
+  event.preventDefault();
+  const feedback = document.querySelector("#login-feedback");
+  feedback.textContent = "Verificando acceso…";
+  const { error } = await supabase.auth.signInWithPassword({
+    email: document.querySelector("#email").value.trim(),
+    password: document.querySelector("#password").value
+  });
+  if (error) {
+    feedback.innerHTML = '<div class="error">No fue posible iniciar sesión. Revisa el correo y la contraseña.</div>';
+    return;
+  }
+  await loadAdmin();
+}
+
+async function loadAdmin() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return renderLogin();
+  const { data: admin, error: adminError } = await supabase
+    .from("admin_users").select("user_id").eq("user_id", user.id).maybeSingle();
+  if (adminError || !admin) {
+    await supabase.auth.signOut();
+    return setError("Esta cuenta no tiene permisos de administración.");
+  }
+  const [summaryResult, invitationsResult, guestsResult, giftsResult] = await Promise.all([
+    supabase.rpc("admin_resumen_evento"),
+    supabase.from("invitaciones").select("id,nombre_invitacion,codigo,tipo,estado").order("nombre_invitacion"),
+    supabase.from("invitados").select("id,invitacion_id,nombre,estado,relacion").order("nombre"),
+    supabase.from("regalos").select("id,nombre,estado").order("nombre")
+  ]);
+  const fail = [summaryResult, invitationsResult, guestsResult, giftsResult].find(r => r.error);
+  if (fail) return setError("No se pudieron cargar los datos del panel. " + (fail.error?.message || ""));
+  const s = summaryResult.data || {};
+  const invitations = invitationsResult.data || [];
+  const guests = guestsResult.data || [];
+  const gifts = giftsResult.data || [];
+  window.__matiasAdmin = { invitations, guests, gifts };
+  app.innerHTML = `
+    <section class="panel-card" style="width:min(100%,900px)">
+      <div class="toolbar"><div><h2>Panel de Matías</h2><div class="muted">Sesión: ${escapeHtml(user.email)}</div></div><button class="secondary" id="logout">Cerrar sesión</button></div>
+      <div class="stats">
+        <div class="stat"><strong>${Number(s.confirmados || 0)}</strong><span>Confirmados</span></div>
+        <div class="stat"><strong>${Number(s.pendientes || 0)}</strong><span>Pendientes</span></div>
+        <div class="stat"><strong>${Number(s.no_asisten || 0)}</strong><span>No asistirán</span></div>
+        <div class="stat"><strong>${Number(s.personas_presenciales || 0)}</strong><span>Personas presenciales</span></div>
+        <div class="stat"><strong>${Number(s.invitaciones_virtuales || 0)}</strong><span>Invitaciones virtuales</span></div>
+        <div class="stat"><strong>${Number(s.total_regalos || 0)}</strong><span>Regalos</span></div>
+      </div>
+      <div class="toolbar"><h3>Personas invitadas</h3><input id="search" type="search" placeholder="Buscar persona o familia…"></div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Persona</th><th>Invitación</th><th>Estado</th><th>Actualizar</th></tr></thead><tbody id="guest-rows"></tbody></table>
+      </div>
+      <div class="toolbar"><h3>Regalos sugeridos (${gifts.length})</h3></div>
+      <div class="table-wrap"><table><thead><tr><th>Regalo</th><th>Estado</th></tr></thead><tbody>${gifts.map(g => `<tr><td>${escapeHtml(g.nombre)}</td><td>${escapeHtml(g.estado)}</td></tr>`).join("")}</tbody></table></div>
+      <p class="muted">Los enlaces personales se pueden copiar desde la lista de invitaciones en una siguiente etapa. Mantén esta página privada.</p>
+    </section>`;
+  document.querySelector("#logout").addEventListener("click", async () => { await supabase.auth.signOut(); renderLogin(); });
+  document.querySelector("#search").addEventListener("input", renderGuestRows);
+  renderGuestRows();
+}
+
+function renderGuestRows() {
+  const { invitations, guests } = window.__matiasAdmin;
+  const q = document.querySelector("#search").value.toLocaleLowerCase("es");
+  const names = new Map(invitations.map(i => [i.id, i.nombre_invitacion]));
+  const rows = guests.filter(g => (g.nombre + " " + (names.get(g.invitacion_id) || "")).toLocaleLowerCase("es").includes(q));
+  document.querySelector("#guest-rows").innerHTML = rows.map(g => `
+    <tr>
+      <td>${escapeHtml(g.nombre)}</td>
+      <td>${escapeHtml(names.get(g.invitacion_id) || "")}</td>
+      <td><span class="status ${escapeHtml(g.estado)}">${escapeHtml(g.estado)}</span></td>
+      <td><div class="row-actions">
+        <button class="small-btn secondary" data-id="${g.id}" data-state="confirmado">Confirmar</button>
+        <button class="small-btn danger" data-id="${g.id}" data-state="no_asiste">No asiste</button>
+        <button class="small-btn secondary" data-id="${g.id}" data-state="pendiente">Pendiente</button>
+      </div></td>
+    </tr>`).join("");
+  document.querySelectorAll("[data-id][data-state]").forEach(button =>
+    button.addEventListener("click", () => updateGuest(button.dataset.id, button.dataset.state)));
+}
+
+async function updateGuest(id, state) {
+  const { error } = await supabase.from("invitados").update({ estado: state }).eq("id", id);
+  if (error) return alert("No se pudo actualizar la asistencia: " + error.message);
+  await loadAdmin();
+}
+
+async function route() {
+  if (location.hash === "#admin") {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) await loadAdmin(); else renderLogin();
+  } else {
+    await loadInvitation();
+  }
+}
+window.addEventListener("hashchange", route);
+route().catch(error => setError("Ocurrió un error inesperado. " + error.message));
