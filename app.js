@@ -370,7 +370,7 @@ function openWhatsApp(invitationId) {
   if (!phone) return alert("Primero registra un número de WhatsApp válido.");
   const link = invitationUrl(invitation);
   const name = invitation.nombre_invitacion || "familia";
-  const message = "¡Hola, " + name + "! 🧸💙\n\n¡Muy pronto llegará Matías y queremos celebrarlo contigo!\n\nTe compartimos tu invitación personalizada. Entra al enlace para ver los invitados y confirmar quiénes nos acompañarán.\n\n💙 Tu invitación:\n" + link + "\n\nConfirma antes del 5 de enero de 2027.\n\n¡Te esperamos!\n\nCon cariño,\nLa familia de Matías 🧸⭐";
+  const message = "¡Hola, " + name + "! 💙\n\n¡Muy pronto llegará el pequeño Matías y queremos celebrarlo contigo! 👶\n\nTe compartimos tu invitación personalizada. Entra al enlace para ver quiénes están invitados y confirmar quiénes nos acompañarán.\n\n🎉 Tu invitación:\n" + link + "\n\n📅 Confirma antes del 5 de enero de 2027.\n\n¡Te esperamos! 💙\n\nCon cariño,\nLa familia de Matías";
   const url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
   window.open(url, "_blank", "noopener,noreferrer");
 }
