@@ -70,14 +70,20 @@ async function loadInvitation() {
           <div class="info"><small>✧ DÓNDE</small><strong>Casas del Prado</strong><span>Salón comunal · Bogotá</span></div>
           <div class="info address-info" style="grid-column:1/-1"><small>Dirección</small><strong class="address">${escapeHtml(eventAddress)}</strong></div>
         </div>
-        <div class="guest-list"><div class="section-kicker">HEMOS RESERVADO ESTE MOMENTO PARA</div><ul>${personas.map(p => `<li><span>♡</span>${escapeHtml(removeEmojis(p.nombre))}<small>${escapeHtml(p.estado || "pendiente")}</small></li>`).join("")}</ul></div>
+        <div class="guest-list">
+          <div class="section-kicker">PERSONAS INVITADAS · CONFIRMA UNA POR UNA</div>
+          <p class="muted">Puedes responder por todos los integrantes de tu familia. Cualquier adulto con este enlace podrá consultar y actualizar estas respuestas.</p>
+          <div class="guest-response-list">
+            ${personas.map(p => `<label class="guest-response"><span class="guest-response-name">${escapeHtml(removeEmojis(p.nombre))}</span><select class="guest-response-select" data-person-id="${escapeHtml(p.id)}" ${deadlinePassed ? "disabled" : ""}><option value="pendiente" ${(p.estado || "pendiente") === "pendiente" ? "selected" : ""}>Pendiente</option><option value="confirmado" ${p.estado === "confirmado" ? "selected" : ""}>Asistirá</option><option value="no_asiste" ${p.estado === "no_asiste" ? "selected" : ""}>No asistirá</option></select></label>`).join("")}
+          </div>
+        </div>
         <div class="countdown-card">
           <div class="section-kicker">CONFIRMA ANTES DEL 5 DE ENERO DE 2027</div>
-          <p>${deadlinePassed ? "El plazo para confirmar ha finalizado." : "Nos ayudaría mucho saber si podemos contar contigo."}</p>
+          <p>${deadlinePassed ? "El plazo para confirmar ha finalizado." : "Selecciona la respuesta de cada integrante y guarda los cambios."}</p>
           <div id="deadline-countdown" class="countdown-value"></div>
         </div>
         <div class="actions invitation-actions">
-          <button class="primary" id="confirm" ${allConfirmed || deadlinePassed ? "disabled" : ""}>${allConfirmed ? "✓ Asistencia confirmada" : deadlinePassed ? "Confirmaciones cerradas" : "Confirmar asistencia"}</button>
+          <button class="primary" id="save-responses" ${deadlinePassed || personas.length === 0 ? "disabled" : ""}>${deadlinePassed ? "Confirmaciones cerradas" : "Guardar respuestas"}</button>
           <a class="button secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(eventAddress)}">Cómo llegar</a>
         </div>
         ${deadlinePassed ? '<div class="notice">El plazo de confirmación terminó el 5 de enero. ¡Gracias por tu cariño y por ser parte de esta dulce espera!</div>' : ""}
@@ -86,8 +92,8 @@ async function loadInvitation() {
       </div>
     </section>`;
   if (!deadlinePassed) startDeadlineCountdown();
-  const confirmButton = document.querySelector("#confirm");
-  if (!deadlinePassed && !allConfirmed) confirmButton.addEventListener("click", confirmInvitation);
+  const saveButton = document.querySelector("#save-responses");
+  if (!deadlinePassed && saveButton) saveButton.addEventListener("click", saveInvitationResponses);
 }
 
 function startDeadlineCountdown() {
@@ -108,20 +114,32 @@ function startDeadlineCountdown() {
   window.setInterval(update, 1000);
 }
 
-async function confirmInvitation() {
-  const button = document.querySelector("#confirm");
+async function saveInvitationResponses() {
+  const button = document.querySelector("#save-responses");
   const feedback = document.querySelector("#feedback");
+  const selects = [...document.querySelectorAll(".guest-response-select")];
+  const respuestas = selects.map(select => ({
+    id: select.dataset.personId,
+    estado: select.value
+  }));
+  if (!respuestas.length) {
+    feedback.innerHTML = '<div class="error">No encontramos integrantes para actualizar.</div>';
+    return;
+  }
   button.disabled = true;
-  button.textContent = "Confirmando…";
-  const { data, error } = await supabase.rpc("confirmar_invitacion", { p_codigo: code });
+  button.textContent = "Guardando…";
+  const { data, error } = await supabase.rpc("guardar_respuestas_invitacion", {
+    p_codigo: code,
+    p_respuestas: respuestas
+  });
   if (error || !data?.success) {
     button.disabled = false;
-    button.textContent = "Confirmar asistencia";
-    const errorMessage = data?.mensaje || error?.message || "No pudimos registrar la confirmación. Inténtalo nuevamente o contacta a los anfitriones.";
+    button.textContent = "Guardar respuestas";
+    const errorMessage = data?.mensaje || error?.message || "No pudimos guardar las respuestas. Inténtalo nuevamente.";
     feedback.innerHTML = '<div class="error">' + escapeHtml(errorMessage) + '</div>';
     return;
   }
-  feedback.innerHTML = '<div class="notice">¡Gracias! Tu invitación quedó confirmada. Nos alegra contar contigo.</div>';
+  feedback.innerHTML = '<div class="notice">¡Gracias! Las respuestas de tu familia se guardaron correctamente.</div>';
   await loadInvitation();
 }
 
