@@ -755,3 +755,36 @@ body {
 
 
 .gift-note{display:flex;align-items:flex-start;gap:12px;margin:18px auto 20px;padding:15px 17px;max-width:620px;text-align:left;border:1px solid #e6edf0;border-radius:17px;background:linear-gradient(135deg,#fbf7ef,#f1f7fa);color:#526879}.gift-note p{margin:0;font-size:.91rem;line-height:1.65}.gift-note-heart{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;color:#d58b91;font-size:1.35rem}
+
+
+/* Confirmación de asistencia: protagonista visual */
+.guest-list{margin:25px 0;padding:22px 20px 24px;border:1px solid #dce9ed;border-radius:22px;background:linear-gradient(145deg,#f4f9fb 0%,#fffaf2 100%);box-shadow:0 12px 30px rgba(57,105,132,.09)}
+.guest-response-list{gap:14px;margin-top:0}
+.guest-response{display:flex;flex-direction:column;align-items:stretch;gap:13px;padding:17px;border:1px solid #dce8eb;border-radius:18px;background:rgba(255,255,255,.82);box-shadow:0 5px 15px rgba(56,94,115,.05)}
+.guest-response-name{font-size:1rem;text-align:center;color:#244b64}
+.guest-choice-group{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.guest-choice{position:relative;min-height:76px;padding:13px 12px;border-radius:17px;border:2px solid transparent;display:flex;align-items:center;justify-content:center;gap:8px;font-size:clamp(.88rem,2.6vw,1.02rem);font-weight:800;letter-spacing:.01em;box-shadow:0 7px 16px rgba(50,85,105,.08);transition:transform .22s ease,box-shadow .22s ease,background .22s ease}
+.guest-choice:before{font-size:1.35rem;line-height:1}
+.guest-choice.attend{color:#246747;background:linear-gradient(145deg,#e9f7ee,#d9efe2);border-color:#c6e5d1}
+.guest-choice.attend:before{content:"♡"}
+.guest-choice.decline{color:#87565b;background:linear-gradient(145deg,#fff4f1,#f8e8e6);border-color:#efd8d5}
+.guest-choice.decline:before{content:"♡"}
+.guest-choice:hover{transform:translateY(-3px);box-shadow:0 11px 22px rgba(50,85,105,.13)}
+.guest-choice.is-selected{transform:translateY(-2px) scale(1.015);box-shadow:0 0 0 3px rgba(255,255,255,.9),0 9px 22px rgba(57,105,132,.16);animation:rsvp-pop .35s ease}
+.guest-choice.attend.is-selected{background:linear-gradient(145deg,#d7f1e1,#bfe5ce);border-color:#64a982;color:#1e603f}
+.guest-choice.decline.is-selected{background:linear-gradient(145deg,#f9e2df,#f1d0cc);border-color:#cf8d87;color:#81484c}
+.invitation-actions #save-responses{width:min(100%,440px);min-height:58px;border-radius:17px;font-size:1.02rem;font-weight:850;letter-spacing:.01em;box-shadow:0 10px 24px rgba(63,112,143,.25);animation:save-glow 2.4s ease-in-out infinite}
+.invitation-actions #save-responses:disabled{animation:none;opacity:.72}
+.invitation-actions #save-responses.rsvp-saved{background:linear-gradient(135deg,#4c9870,#78b995);animation:rsvp-pop .4s ease}
+.rsvp-success{display:grid;justify-items:center;gap:7px;margin:15px auto 0;padding:18px;border:1px solid #cce5d5;border-radius:17px;background:linear-gradient(135deg,#effaf2,#fff);color:#326b4a;text-align:center;animation:rsvp-success-in .45s ease both}
+.rsvp-success-icon{font-size:2rem;color:#d58b91;animation:heart-pop .65s ease both}
+.rsvp-success strong{font-size:1.05rem}.rsvp-success span:last-child{font-size:.88rem}
+.rsvp-celebration{position:fixed;inset:0;z-index:10000;overflow:hidden;pointer-events:none}
+.rsvp-celebration span{position:absolute;top:42%;font-size:clamp(20px,4vw,34px);color:#d58b91;opacity:0;animation:rsvp-float 1.65s ease-out forwards;filter:drop-shadow(0 3px 5px rgba(75,110,130,.15))}
+@keyframes rsvp-pop{0%{transform:scale(.94)}65%{transform:scale(1.045)}100%{transform:scale(1.015)}}
+@keyframes save-glow{0%,100%{box-shadow:0 9px 21px rgba(63,112,143,.2)}50%{box-shadow:0 12px 29px rgba(63,112,143,.38)}}
+@keyframes rsvp-success-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes heart-pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+@keyframes rsvp-float{0%{transform:translateY(20px) rotate(-15deg) scale(.5);opacity:0}18%{opacity:1}100%{transform:translateY(-52vh) rotate(25deg) scale(1.25);opacity:0}}
+@media(max-width:480px){.guest-choice-group{gap:8px}.guest-choice{min-height:72px;padding:11px 7px;font-size:.83rem}.guest-response{padding:14px 10px}}
+@media(prefers-reduced-motion:reduce){.guest-choice,.guest-choice.is-selected,.invitation-actions #save-responses,.rsvp-success,.rsvp-success-icon,.rsvp-celebration span{animation:none!important;transition:none!important}}
