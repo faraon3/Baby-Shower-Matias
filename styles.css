@@ -810,3 +810,10 @@ body {
 .map-logo.google-logo{width:31px;height:36px}
 .map-link{min-height:54px;padding:7px 16px}
 @media(max-width:480px){.guest-choice{min-height:70px;font-size:.85rem;padding:10px 7px}.map-logo.waze-logo{width:42px;height:42px}.map-logo.google-logo{width:31px;height:36px}}
+
+
+/* Logo Waze: más nítido, proporcionado y visible dentro del botón */
+.map-link.waze{gap:9px;min-height:58px;padding:6px 17px}
+.map-link.waze .waze-logo{display:block;width:48px;height:48px;padding:3px;box-sizing:border-box;object-fit:contain;object-position:center;border-radius:14px;background:linear-gradient(145deg,#ffffff,#e9f8fb);border:1px solid #d8edf0;filter:drop-shadow(0 2px 2px rgba(31,77,91,.10))}
+.map-link.waze span{font-size:.82rem;font-weight:800;letter-spacing:.01em}
+@media(max-width:480px){.map-link.waze .waze-logo{width:46px;height:46px}.map-link.waze{min-height:56px}}
