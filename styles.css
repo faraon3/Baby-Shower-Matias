@@ -929,3 +929,12 @@ body {
 
 
 .gift-reference-note{margin:-3px 0 2px!important;color:#89949a!important;font-size:.68rem!important;line-height:1.25;font-style:italic}
+
+
+.gift-reference-note{
+  display:block!important;margin:0 0 5px!important;padding:6px 9px;
+  border-left:3px solid #86aebe;border-radius:0 8px 8px 0;
+  background:#eef5f7;color:#426b7e!important;
+  font-size:.7rem!important;font-style:normal;font-weight:650;line-height:1.35;
+}
+.gift-reference-note::first-letter{color:#315f78}
