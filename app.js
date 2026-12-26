@@ -370,7 +370,7 @@ function openWhatsApp(invitationId) {
   if (!phone) return alert("Primero registra un número de WhatsApp válido.");
   const link = invitationUrl(invitation);
   const name = invitation.nombre_invitacion || "familia";
-  const message = "¡Hola, " + name + "! 🧸💙\n\nTenemos una noticia muy bonita que queremos compartir contigo: ¡muy pronto llegará Matías! ✨\n\nNos hace mucha ilusión celebrar este momento tan especial y nos encantaría contar con tu compañía en su Baby Shower.\n\nEn el siguiente enlace encontrarás tu invitación personalizada. Allí podrás revisar los nombres de las personas invitadas y confirmar, una por una, quiénes nos acompañarán.\n\n💙 Consulta tu invitación aquí:\n" + link + "\n\nPor favor, registra tu respuesta antes del 5 de enero de 2027.\n\n¡Será una alegría compartir contigo la llegada de nuestro pequeño Matías!\n\nCon cariño,\n\nLa familia de Matías 🧸⭐"
+  const message = "¡Hola, " + name + "! 🧸💙\n\n¡Muy pronto llegará Matías y queremos celebrarlo contigo!\n\nTe compartimos tu invitación personalizada. Entra al enlace para ver los invitados y confirmar quiénes nos acompañarán.\n\n💙 Tu invitación:\n" + link + "\n\nConfirma antes del 5 de enero de 2027.\n\n¡Te esperamos!\n\nCon cariño,\nLa familia de Matías 🧸⭐";
   const url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
   window.open(url, "_blank", "noopener,noreferrer");
 }
