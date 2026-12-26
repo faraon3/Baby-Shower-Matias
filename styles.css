@@ -75,3 +75,14 @@ footer { text-align:center; color:#8a98a4; padding:20px 0 32px; font-size:.82rem
   .actions { display:grid; }
   .actions > * { width:100%; }
 }
+/* Edición rápida y controles compactos del panel */
+.editable-name { cursor: text; border-bottom: 1px dashed #9bb3c2; }
+.editable-name:hover { color: var(--blue-dark); background: #f2f6f8; }
+.icon-btn { min-width: 36px; padding: 8px 9px; font-size: .95rem; }
+.status { min-width: 34px; text-align: center; font-size: .95rem; padding: 5px 7px; }
+.row-actions { align-items: center; flex-wrap: nowrap; }
+@media (max-width: 700px) {
+  table { min-width: 650px; }
+  th, td { padding: 10px 9px; }
+  .row-actions { gap: 4px; }
+}
