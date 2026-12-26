@@ -162,7 +162,7 @@ async function loadAdmin() {
       </div>
       <div class="toolbar"><h3>Personas invitadas</h3><input id="search" type="search" placeholder="Buscar persona o familia…"></div>
       <div class="table-wrap">
-        <table><thead><tr><th>Persona</th><th>Invitación</th><th>Estado</th><th>Actualizar</th></tr></thead><tbody id="guest-rows"></tbody></table>
+        <table><thead><tr><th>Familia / invitación</th><th>Integrantes</th><th>Asistencia</th><th>Enlace</th><th>Gestionar</th></tr></thead><tbody id="guest-rows"></tbody></table>
       </div>
       <div class="toolbar"><h3>Regalos sugeridos (${gifts.length})</h3></div>
       <div class="table-wrap"><table><thead><tr><th>Regalo</th><th>Estado</th></tr></thead><tbody>${gifts.map(g => `<tr><td>${escapeHtml(removeEmojis(g.nombre))}</td><td>${escapeHtml(g.estado)}</td></tr>`).join("")}</tbody></table></div>
@@ -190,32 +190,66 @@ function renderInvitationRows() {
 function renderGuestRows() {
   const { invitations, guests } = window.__matiasAdmin;
   const q = document.querySelector("#search").value.toLocaleLowerCase("es");
-  const inviteMap = new Map(invitations.map(i => [i.id, i]));
-  const rows = guests.filter(g => (g.nombre + " " + (inviteMap.get(g.invitacion_id)?.nombre_invitacion || "")).toLocaleLowerCase("es").includes(q));
-  document.querySelector("#guest-rows").innerHTML = rows.map(g => {
-    const inv = inviteMap.get(g.invitacion_id) || {};
-    const virtual = String(inv.tipo || "").toLowerCase().includes("virtual");
-    const typeLabel = virtual ? "Virtual" : "Presencial";
-    const statusInfo = g.estado === "confirmado" ? ["✅","Confirmado"] : g.estado === "no_asiste" ? ["❌","No asiste"] : ["⏳","Pendiente"];
-    return `
-    <tr>
-      <td><span class="editable-name" data-edit-guest="${g.id}" title="Doble clic para editar">${escapeHtml(g.nombre)}</span></td>
-      <td><span class="editable-name" data-edit-invitation="${inv.id || ""}" title="Doble clic para editar el nombre de la invitación">${escapeHtml(removeEmojis(inv.nombre_invitacion || ""))}</span></td>
-      <td><span class="status ${escapeHtml(g.estado)}" title="${statusInfo[1]}">${statusInfo[0]}</span></td>
-      <td><div class="row-actions">
-        <button class="small-btn secondary icon-btn" title="Confirmar asistencia" aria-label="Confirmar asistencia" data-id="${g.id}" data-state="confirmado">✅</button>
-        <button class="small-btn danger icon-btn" title="No asiste" aria-label="No asiste" data-id="${g.id}" data-state="no_asiste">❌</button>
-        <button class="small-btn secondary icon-btn" title="Pendiente" aria-label="Pendiente" data-id="${g.id}" data-state="pendiente">⏳</button>
-        <button class="small-btn secondary icon-btn" title="Copiar enlace" aria-label="Copiar enlace" data-copy-invite="${escapeHtml(inv.codigo || "")}" ${inv.codigo ? "" : "disabled"}>🔗</button>
-      </div></td>
-    </tr>`;
+  const inviteMap = new Map(invitations.map(i => [String(i.id), i]));
+  const groups = new Map();
+
+  guests.forEach(g => {
+    const key = g.invitacion_id ? String(g.invitacion_id) : "sin-invitacion-" + g.id;
+    if (!groups.has(key)) groups.set(key, { invitation: inviteMap.get(String(g.invitacion_id)) || {}, guests: [] });
+    groups.get(key).guests.push(g);
+  });
+
+  const filtered = [...groups.entries()].filter(([key, group]) => {
+    const label = group.invitation.nombre_invitacion || group.guests.map(g => g.nombre).join(" ");
+    return (label + " " + group.guests.map(g => g.nombre).join(" ")).toLocaleLowerCase("es").includes(q);
+  });
+
+  document.querySelector("#guest-rows").innerHTML = filtered.map(([key, group]) => {
+    const inv = group.invitation;
+    const members = group.guests;
+    const confirmed = members.filter(g => g.estado === "confirmado").length;
+    const absent = members.filter(g => g.estado === "no_asiste").length;
+    const pending = members.length - confirmed - absent;
+    const label = inv.nombre_invitacion || members[0]?.nombre || "Invitación";
+    const status = confirmed === members.length ? "Todos confirmados" :
+      absent === members.length ? "No asistirán" :
+      confirmed + absent === 0 ? "Pendientes" : "Confirmación parcial";
+    const statusClass = confirmed === members.length ? "confirmado" : confirmed + absent === 0 ? "pendiente" : "parcial";
+    const codeAttr = escapeHtml(inv.codigo || "");
+    const details = members.map(g => {
+      const stateLabel = g.estado === "confirmado" ? "Confirmado" : g.estado === "no_asiste" ? "No asiste" : "Pendiente";
+      return `<div class="family-member">
+        <span class="editable-name" data-edit-guest="${g.id}" title="Doble clic para editar nombre">${escapeHtml(removeEmojis(g.nombre))}</span>
+        <span class="member-state">${stateLabel}</span>
+        <div class="row-actions">
+          <button class="small-btn secondary icon-btn" title="Confirmar" aria-label="Confirmar" data-id="${g.id}" data-state="confirmado">✓</button>
+          <button class="small-btn danger icon-btn" title="No asiste" aria-label="No asiste" data-id="${g.id}" data-state="no_asiste">×</button>
+          <button class="small-btn secondary icon-btn" title="Pendiente" aria-label="Pendiente" data-id="${g.id}" data-state="pendiente">◷</button>
+        </div>
+      </div>`;
+    }).join("");
+    return `<tr class="family-summary">
+      <td><span class="editable-name" data-edit-invitation="${inv.id || ""}" title="Doble clic para editar grupo">${escapeHtml(removeEmojis(label))}</span></td>
+      <td>${members.length}</td>
+      <td><span class="status ${statusClass}">${status}</span><small class="group-count">${confirmed} confirmados · ${pending} pendientes · ${absent} no asisten</small></td>
+      <td><button class="small-btn secondary icon-btn" title="Copiar enlace" aria-label="Copiar enlace" data-copy-invite="${codeAttr}" ${inv.codigo ? "" : "disabled"}>🔗</button></td>
+      <td><button class="small-btn secondary" type="button" data-toggle-group="${escapeHtml(key)}">Gestionar ▾</button></td>
+    </tr>
+    <tr class="family-details" data-group-details="${escapeHtml(key)}" hidden><td colspan="5"><div class="family-details-inner"><strong>Integrantes de ${escapeHtml(removeEmojis(label))}</strong>${details}</div></td></tr>`;
   }).join("");
+
   document.querySelectorAll("[data-id][data-state]").forEach(button =>
     button.addEventListener("click", () => updateGuest(button.dataset.id, button.dataset.state)));
   document.querySelectorAll("[data-copy-invite]").forEach(button => button.addEventListener("click", async () => {
     const url = location.origin + location.pathname + "?codigo=" + encodeURIComponent(button.dataset.copyInvite);
     try { await navigator.clipboard.writeText(url); button.textContent = "¡Copiado!"; }
     catch { prompt("Copia este enlace:", url); }
+  }));
+  document.querySelectorAll("[data-toggle-group]").forEach(button => button.addEventListener("click", () => {
+    const row = document.querySelector('[data-group-details="' + CSS.escape(button.dataset.toggleGroup) + '"]');
+    if (!row) return;
+    row.hidden = !row.hidden;
+    button.textContent = row.hidden ? "Gestionar ▾" : "Cerrar ▴";
   }));
   document.querySelectorAll("[data-edit-guest]").forEach(name => name.addEventListener("dblclick", () => editGuestName(name)));
   document.querySelectorAll("[data-edit-invitation]").forEach(name => name.addEventListener("dblclick", () => editInvitationName(name)));
