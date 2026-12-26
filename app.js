@@ -370,29 +370,14 @@ function openWhatsApp(invitationId) {
   if (!phone) return alert("Primero registra un número de WhatsApp válido.");
   const link = invitationUrl(invitation);
   const name = removeEmojis(invitation.nombre_invitacion || "familia") || "familia";
-
-  // Codificar los emojis como bytes UTF-8 explícitos en el enlace de WhatsApp.
-  // Así no dependen de la codificación del archivo JavaScript ni del teclado.
-  const heart = "%F0%9F%92%99";   // corazón azul
-  const baby = "%F0%9F%91%B6";    // bebé
-  const party = "%F0%9F%8E%89";   // celebración
-  const calendar = "%F0%9F%93%85"; // calendario
-  const parts = [
-    "¡Hola, " + name + "! ",
-    heart,
-    "%0A%0A" + encodeURIComponent("¡Muy pronto llegará el pequeño Matías y queremos celebrarlo contigo! ") + baby,
-    "%0A%0A" + encodeURIComponent("Te compartimos tu invitación personalizada. Entra al enlace para ver quiénes están invitados y confirmar quiénes nos acompañarán."),
-    "%0A%0A" + party + "%20" + encodeURIComponent("Tu invitación:"),
-    "%0A" + encodeURIComponent(link),
-    "%0A%0A" + calendar + "%20" + encodeURIComponent("Confirma antes del 5 de enero de 2027."),
-    "%0A%0A" + encodeURIComponent("¡Te esperamos! ") + heart,
-    "%0A%0A" + encodeURIComponent("Con cariño,\nLa familia de Matías")
-  ];
-  const encodedMessage = parts.map((part, index) => {
-    if (index === 0) return encodeURIComponent(part);
-    return part;
-  }).join("");
-  const url = "https://wa.me/" + phone + "?text=" + encodedMessage;
+  const message = "Hola, " + name + ".\n\n" +
+    "Muy pronto llegará el pequeño Matías y queremos celebrarlo contigo.\n\n" +
+    "Te compartimos tu invitación personalizada. Entra al enlace para ver quiénes están invitados y confirmar quiénes nos acompañarán.\n\n" +
+    "Tu invitación:\n" + link + "\n\n" +
+    "Confirma antes del 5 de enero de 2027.\n\n" +
+    "Te esperamos.\n\n" +
+    "Con cariño,\nLa familia de Matías";
+  const url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
   window.open(url, "_blank", "noopener,noreferrer");
 }
 async function markWhatsAppSent(invitationId) {
