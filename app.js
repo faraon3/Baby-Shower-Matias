@@ -111,7 +111,7 @@ async function loadGiftCatalog() {
         <div class="bear-mark" aria-hidden="true">🧸</div>
         <p class="section-kicker">BABY SHOWER DE MATÍAS</p>
         <h2>Lista de regalos</h2>
-        <p class="muted">Gracias por querer acompañarnos en esta dulce aventura. Puedes elegir varios regalos, pero cada regalo solo puede ser reservado por una familia.</p>
+        <p class="muted">Puedes elegir varios productos diferentes, una unidad de cada producto por familia. Las cantidades se actualizan automáticamente cuando alguien reserva.</p>
         <a class="button secondary" href="./?codigo=${encodeURIComponent(code)}">Volver a mi invitación</a>
       </div>
       <div class="gift-my-selections">
@@ -119,18 +119,29 @@ async function loadGiftCatalog() {
         ${selected.length ? selected.map(g => `<span class="gift-selected-chip">${escapeHtml(g.nombre)}</span>`).join("") : '<p class="muted">Todavía no has seleccionado regalos.</p>'}
       </div>
       <div class="gift-catalog-grid">
-        ${gifts.map(g => `
-          <article class="gift-card ${g.reservado ? "is-reserved" : ""}">
+        ${gifts.map(g => {
+          const available = Number(g.disponibles || 0);
+          const total = Number(g.cantidad_total || 0);
+          const reserved = Number(g.reservados || 0);
+          const mine = !!g.seleccionado_por_mi;
+          const defined = total > 0;
+          const soldOut = defined && available <= 0;
+          const status = !defined ? "Cantidad por definir" : mine ? "Seleccionado por tu familia" : soldOut ? "Agotado" : available + " disponible(s)";
+          const disabled = !defined || soldOut || mine;
+          return `
+          <article class="gift-card ${soldOut ? "is-reserved" : ""}">
             <div class="gift-image-wrap">
               ${g.image_url ? `<img src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.nombre)}" loading="lazy">` : '<div class="gift-image-placeholder" aria-hidden="true">🧸</div>'}
-              <span class="gift-status ${g.reservado ? "reserved" : "available"}">${g.reservado ? (g.seleccionado_por_mi ? "Seleccionado por tu familia" : "Ya seleccionado") : "Disponible"}</span>
+              <span class="gift-status ${soldOut || mine ? "reserved" : "available"}">${status}</span>
             </div>
             <div class="gift-card-body">
               <h3>${escapeHtml(g.nombre)}</h3>
               ${g.descripcion ? `<p>${escapeHtml(g.descripcion)}</p>` : ""}
-              <button class="primary gift-select-button" type="button" data-gift-id="${escapeHtml(g.id)}" ${g.reservado ? "disabled" : ""}>${g.reservado ? "No disponible" : "Seleccionar regalo"}</button>
+              <p class="muted gift-quantity">Disponibles: <strong>${defined ? available + " de " + total : "por definir"}</strong>${defined ? " · Reservados: " + reserved : ""}</p>
+              <button class="primary gift-select-button" type="button" data-gift-id="${escapeHtml(g.id)}" ${disabled ? "disabled" : ""}>${mine ? "Ya lo seleccionaste" : soldOut ? "Agotado" : !defined ? "No disponible" : "Seleccionar 1 unidad"}</button>
             </div>
-          </article>`).join("")}
+          </article>`;
+        }).join("")}
       </div>
       <div id="gift-feedback" aria-live="polite"></div>
     </section>`;
@@ -141,21 +152,22 @@ async function loadGiftCatalog() {
 
 async function reserveGift(giftId, button) {
   const giftName = button.closest(".gift-card")?.querySelector("h3")?.textContent || "este regalo";
-  if (!confirm("¿Confirmas que tu familia llevará: " + giftName + "? Una vez reservado, otros invitados no podrán seleccionarlo.")) return;
+  if (!confirm("¿Confirmas que tu familia llevará una unidad de: " + giftName + "? Cada familia puede seleccionar una unidad de cada producto.")) return;
   button.disabled = true;
   button.textContent = "Reservando…";
-  const feedback = document.querySelector("#gift-feedback");
   const { data, error } = await supabase.rpc("reservar_regalo", {
     p_codigo: code,
     p_regalo_id: giftId
   });
   if (error || !data?.success) {
-    if (feedback) feedback.innerHTML = '<div class="error">' + escapeHtml(data?.mensaje || error?.message || "No fue posible reservar el regalo.") + '</div>';
     await loadGiftCatalog();
+    const feedback = document.querySelector("#gift-feedback");
+    if (feedback) feedback.innerHTML = '<div class="error">' + escapeHtml(data?.mensaje || error?.message || "No fue posible reservar el regalo.") + '</div>';
     return;
   }
-  if (feedback) feedback.innerHTML = '<div class="notice">¡Listo! ' + escapeHtml(data.regalo || "El regalo") + ' quedó reservado para tu familia.</div>';
   await loadGiftCatalog();
+  const feedback = document.querySelector("#gift-feedback");
+  if (feedback) feedback.innerHTML = '<div class="notice">¡Listo! ' + escapeHtml(data.regalo || "El regalo") + ' quedó reservado para tu familia.</div>';
 }
 
 function startDeadlineCountdown() {
@@ -252,7 +264,7 @@ async function loadAdmin() {
     supabase.rpc("admin_resumen_evento"),
     supabase.from("invitaciones").select("id,nombre_invitacion,codigo,tipo,estado,telefono_whatsapp,estado_envio,fecha_envio").order("nombre_invitacion"),
     supabase.from("invitados").select("id,invitacion_id,nombre,estado,relacion").order("nombre"),
-    supabase.from("regalos").select("id,nombre,estado").order("nombre"),
+    supabase.from("regalos").select("id,nombre,estado,cantidad_total").order("nombre"),
     supabase.rpc("admin_resumen_reservas_regalos")
   ]);
   const fail = [summaryResult, invitationsResult, guestsResult, giftsResult, giftReservationsResult].find(r => r.error);
@@ -314,7 +326,7 @@ async function loadAdmin() {
         <table><thead><tr><th>Familia / invitación</th><th>Integrantes</th><th>Asistencia</th><th>WhatsApp</th><th>Envío</th><th>Enlace</th><th>Gestionar</th></tr></thead><tbody id="guest-rows"></tbody></table>
       </div>
       <div class="toolbar"><h3>Regalos sugeridos (${gifts.length})</h3></div>
-      <div class="table-wrap" id="gifts-table"><table><thead><tr><th>Regalo</th><th>Estado</th></tr></thead><tbody>${gifts.map(g => `<tr><td>${escapeHtml(removeEmojis(g.nombre))}</td><td>${escapeHtml(g.estado)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="table-wrap" id="gifts-table"><table><thead><tr><th>Regalo</th><th>Cantidad total</th><th>Reservados</th><th>Disponibles</th></tr></thead><tbody>${gifts.map(g => { const total = Number(g.cantidad_total || 0); const reserved = giftReservations.filter(r => r.regalo_id === g.id).length; return `<tr><td>${escapeHtml(removeEmojis(g.nombre))}</td><td>${total || "Por definir"}</td><td>${reserved}</td><td>${total ? Math.max(0, total - reserved) : "—"}</td></tr>`; }).join("")}</tbody></table></div>
       <div class="toolbar"><h3>Regalos reservados (${giftReservations.length})</h3></div>
       <div class="table-wrap" id="gift-reservations-table"><table><thead><tr><th>Regalo</th><th>Familia / invitación</th><th>Fecha de selección</th></tr></thead><tbody>${giftReservations.map(r => `<tr><td>${escapeHtml(r.regalo)}</td><td>${escapeHtml(r.invitacion)}</td><td>${r.fecha ? escapeHtml(new Date(r.fecha).toLocaleString("es-CO")) : "—"}</td></tr>`).join("") || '<tr><td colspan="3">Todavía no hay regalos reservados.</td></tr>'}</tbody></table></div>
     </section>`;
