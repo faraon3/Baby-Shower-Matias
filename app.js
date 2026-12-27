@@ -498,13 +498,75 @@ async function inlineEditGiftName(node) {
   input.addEventListener("blur", save);
 }
 async function uploadGiftPhotos(giftId) {
-  const gift = (window.__matiasAdmin?.gifts || []).find(g => g.id === giftId); if (!gift) return;
-  const picker = document.createElement("input"); picker.type = "file"; picker.accept = "image/jpeg,image/png,image/webp"; picker.multiple = true;
+  const gift = (window.__matiasAdmin?.gifts || []).find(g => g.id === giftId);
+  if (!gift) return;
+  const currentUrls = [...(gift.image_urls || (gift.image_url ? [gift.image_url] : []))];
+  const overlay = document.createElement("div");
+  overlay.className = "gift-photo-manager-backdrop";
+  overlay.innerHTML = `
+    <section class="gift-photo-manager" role="dialog" aria-modal="true" aria-label="Administrar fotografías">
+      <div class="gift-photo-manager-head"><div><small>CATÁLOGO DE MATÍAS</small><h3>Fotografías del regalo</h3><p>${escapeHtml(gift.nombre)}</p></div><button type="button" class="gift-photo-close" aria-label="Cerrar">×</button></div>
+      <p class="gift-photo-help">Selecciona las fotografías que quieras eliminar. Las demás se conservarán.</p>
+      <div class="gift-photo-manager-grid">
+        ${currentUrls.length ? currentUrls.map((url,index) => `<label class="gift-photo-choice"><img src="${escapeHtml(url)}" alt="Fotografía ${index+1}" loading="lazy" decoding="async"><span><input type="checkbox" value="${index}"> Eliminar foto ${index+1}</span></label>`).join("") : '<p class="muted">Este regalo todavía no tiene fotografías.</p>'}
+      </div>
+      <div class="gift-photo-manager-actions"><button type="button" class="secondary gift-photo-close">Cerrar</button><button type="button" class="secondary gift-photo-add">＋ Agregar fotos</button><button type="button" class="danger gift-photo-delete" ${currentUrls.length ? "" : "disabled"}>Eliminar seleccionadas</button></div>
+      <p class="gift-photo-manager-status" aria-live="polite"></p>
+    </section>`;
+  document.body.appendChild(overlay);
+  const close = () => overlay.remove();
+  overlay.querySelectorAll(".gift-photo-close").forEach(button => button.addEventListener("click", close));
+  overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
+  overlay.querySelector(".gift-photo-add").addEventListener("click", () => {
+    close();
+    addGiftPhotos(giftId);
+  });
+  overlay.querySelector(".gift-photo-delete").addEventListener("click", async buttonEvent => {
+    const button = buttonEvent.currentTarget;
+    const indexes = [...overlay.querySelectorAll('input[type="checkbox"]:checked')].map(input => Number(input.value));
+    if (!indexes.length) return alert("Selecciona al menos una fotografía para eliminar.");
+    if (!confirm("¿Eliminar " + indexes.length + " fotografía(s) seleccionada(s)? Esta acción también las borrará de Supabase Storage.")) return;
+    button.disabled = true; button.textContent = "Eliminando…";
+    const remaining = currentUrls.filter((_,index) => !indexes.includes(index));
+    const bucket = supabase.storage.from("regalos-matias");
+    const paths = indexes.map(index => {
+      const marker = "/storage/v1/object/public/regalos-matias/";
+      const url = currentUrls[index];
+      const position = url.indexOf(marker);
+      return position >= 0 ? decodeURIComponent(url.slice(position + marker.length).split("?")[0]) : null;
+    }).filter(Boolean);
+    const status = overlay.querySelector(".gift-photo-manager-status");
+    if (paths.length) {
+      const { error: storageError } = await bucket.remove(paths);
+      if (storageError) {
+        button.disabled = false; button.textContent = "Eliminar seleccionadas";
+        status.textContent = "No se pudieron borrar los archivos: " + storageError.message;
+        return;
+      }
+    }
+    const { error } = await supabase.from("regalos").update({ image_urls: remaining, image_url: remaining[0] || null }).eq("id", giftId);
+    if (error) {
+      button.disabled = false; button.textContent = "Eliminar seleccionadas";
+      status.textContent = "Los archivos se borraron, pero no se pudo actualizar el registro: " + error.message;
+      return;
+    }
+    close();
+    await loadAdmin();
+    const msg = document.querySelector("#gift-admin-feedback");
+    if (msg) msg.innerHTML = '<div class="notice">Fotografías seleccionadas eliminadas correctamente.</div>';
+  });
+}
+async function addGiftPhotos(giftId) {
+  const gift = (window.__matiasAdmin?.gifts || []).find(g => g.id === giftId);
+  if (!gift) return;
+  const picker = document.createElement("input");
+  picker.type = "file"; picker.accept = "image/jpeg,image/png,image/webp"; picker.multiple = true;
   picker.addEventListener("change", async () => {
     const files = [...picker.files]; if (!files.length) return;
     if (files.some(file => file.size > 5 * 1024 * 1024)) return alert("Cada imagen debe pesar máximo 5 MB.");
     const urls = [...(gift.image_urls || (gift.image_url ? [gift.image_url] : []))];
-    const feedback = document.querySelector("#gift-admin-feedback"); if (feedback) feedback.innerHTML = '<div class="notice">Subiendo fotografías…</div>';
+    const feedback = document.querySelector("#gift-admin-feedback");
+    if (feedback) feedback.innerHTML = '<div class="notice">Subiendo fotografías…</div>';
     for (const file of files) {
       const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
       const path = giftId + "/" + crypto.randomUUID() + "." + ext;
@@ -514,8 +576,11 @@ async function uploadGiftPhotos(giftId) {
     }
     const { error } = await supabase.from("regalos").update({image_urls:urls,image_url:urls[0]||null}).eq("id",giftId);
     if (error) return alert("No se pudieron asociar las imágenes: " + error.message);
-    await loadAdmin(); const msg = document.querySelector("#gift-admin-feedback"); if (msg) msg.innerHTML = '<div class="notice">Fotografías agregadas correctamente.</div>';
-  }); picker.click();
+    await loadAdmin();
+    const msg = document.querySelector("#gift-admin-feedback");
+    if (msg) msg.innerHTML = '<div class="notice">Fotografías agregadas correctamente.</div>';
+  });
+  picker.click();
 }
 async function editGiftFlow(gift = null) {
   const name = prompt("Nombre del regalo:", gift?.nombre || "");
