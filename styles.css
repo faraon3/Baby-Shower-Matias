@@ -1285,3 +1285,48 @@ body {
   font-size: .78rem;
   line-height: 1.35;
 }
+
+
+/* Regalos agotados: apariencia desaturada y bloqueada */
+.gift-card.is-reserved{
+  filter:grayscale(1);
+  opacity:.62;
+  background:#eef0f1;
+  border-color:#d5dadd;
+  box-shadow:none;
+  cursor:not-allowed;
+  transition:opacity .2s ease,filter .2s ease;
+}
+.gift-card.is-reserved .gift-image-wrap{
+  background:#e4e7e9;
+}
+.gift-card.is-reserved .gift-carousel-image{
+  filter:grayscale(1) contrast(.82);
+  opacity:.72;
+}
+.gift-card.is-reserved .gift-card-body h3,
+.gift-card.is-reserved .gift-card-body p{
+  color:#7b858a!important;
+}
+.gift-card.is-reserved .gift-reference-note{
+  background:#e5e8e9;
+  border-left-color:#aab2b6;
+}
+.gift-card.is-reserved .gift-status{
+  color:#5f696e;
+  background:#d9dfe1;
+  border:1px solid #c7ced1;
+}
+.gift-card.is-reserved .gift-select-button,
+.gift-card.is-reserved .gift-select-button:disabled{
+  color:#687176;
+  background:#cbd1d4;
+  border-color:#cbd1d4;
+  box-shadow:none;
+  opacity:1;
+  cursor:not-allowed;
+  transform:none;
+}
+.gift-card.is-reserved:hover{
+  transform:none;
+}
