@@ -877,6 +877,8 @@ async function editGuestName(element) {
   const { error } = await supabase.from("invitados").update({ nombre: cleanName }).eq("id", id);
   if (error) return alert("No se pudo guardar el nombre: " + error.message);
   const guest = window.__matiasAdmin.guests.find(item => String(item.id) === String(id));
+  const search = document.querySelector("#search");
+  if (guest && search?.value && guest.nombre.toLocaleLowerCase("es").includes(search.value.toLocaleLowerCase("es"))) search.value = cleanName;
   if (guest) guest.nombre = cleanName;
   renderGuestRows();
 }
@@ -936,6 +938,8 @@ async function updateInvitationName(id, name) {
       return alert(result?.message || "Supabase respondió, pero no confirmó el cambio.");
     }
     const invitation = window.__matiasAdmin.invitations.find(item => String(item.id) === String(id));
+    const search = document.querySelector("#search");
+    if (invitation && search?.value && invitation.nombre_invitacion.toLocaleLowerCase("es").includes(search.value.toLocaleLowerCase("es"))) search.value = cleanName;
     if (invitation) invitation.nombre_invitacion = cleanName;
     renderGuestRows();
   } catch (error) {
