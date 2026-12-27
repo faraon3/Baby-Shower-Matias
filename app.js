@@ -877,7 +877,10 @@ async function addGuestFlow() {
 
 async function route() {
   if (location.hash === "#regalos") {
+    // Al entrar desde la invitación, iniciar siempre el catálogo desde su encabezado.
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     await loadGiftCatalog();
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   } else if (location.hash === "#admin") {
     const { data: { user } } = await supabase.auth.getUser();
     if (user) await loadAdmin(); else renderLogin();
