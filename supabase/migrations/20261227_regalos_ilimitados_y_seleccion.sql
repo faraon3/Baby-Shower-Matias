@@ -1,0 +1,124 @@
+-- Regalos ilimitados y reservas sin control de inventario para dos opciones.
+BEGIN;
+
+CREATE OR REPLACE FUNCTION public.consultar_catalogo_regalos(p_codigo text)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_invitacion_id uuid;
+  v_result jsonb;
+BEGIN
+  SELECT id INTO v_invitacion_id
+  FROM public.invitaciones
+  WHERE codigo = p_codigo;
+
+  IF v_invitacion_id IS NULL THEN
+    RETURN jsonb_build_object('success', false, 'mensaje', 'La invitación no es válida.');
+  END IF;
+
+  SELECT jsonb_build_object(
+    'success', true,
+    'regalos', COALESCE(jsonb_agg(
+      jsonb_build_object(
+        'id', g.id,
+        'nombre', g.nombre,
+        'descripcion', g.descripcion,
+        'categoria', g.categoria,
+        'image_url', g.image_url,
+        'image_urls', COALESCE(g.image_urls, '{}'::text[]),
+        'cantidad_total', g.cantidad_total,
+        'reservados', COALESCE(r.reservados, 0),
+        'disponibles', CASE
+          WHEN upper(trim(g.nombre)) IN ('ROPA DE 6 EN ADELANTE', 'LLUVIA DE SOBRES') THEN 0
+          ELSE GREATEST(g.cantidad_total - COALESCE(r.reservados, 0), 0)
+        END,
+        'reservado', CASE
+          WHEN upper(trim(g.nombre)) IN ('ROPA DE 6 EN ADELANTE', 'LLUVIA DE SOBRES') THEN false
+          ELSE COALESCE(r.reservados, 0) >= g.cantidad_total AND g.cantidad_total > 0
+        END,
+        'seleccionado_por_mi', COALESCE(r.seleccionado_por_mi, false)
+      ) ORDER BY g.nombre
+    ), '[]'::jsonb)
+  ) INTO v_result
+  FROM public.regalos g
+  LEFT JOIN LATERAL (
+    SELECT count(*)::integer AS reservados,
+           bool_or(rr.invitacion_id = v_invitacion_id) AS seleccionado_por_mi
+    FROM public.reservas_regalos rr
+    WHERE rr.regalo_id = g.id
+  ) r ON true;
+
+  RETURN v_result;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.reservar_regalo(p_codigo text, p_regalo_id uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_invitacion_id uuid;
+  v_nombre text;
+  v_cantidad integer;
+  v_reservados integer;
+  v_ilimitado boolean;
+BEGIN
+  SELECT id INTO v_invitacion_id
+  FROM public.invitaciones
+  WHERE codigo = p_codigo;
+
+  IF v_invitacion_id IS NULL THEN
+    RETURN jsonb_build_object('success', false, 'mensaje', 'La invitación no es válida.');
+  END IF;
+
+  SELECT nombre, cantidad_total,
+         upper(trim(nombre)) IN ('ROPA DE 6 EN ADELANTE', 'LLUVIA DE SOBRES')
+  INTO v_nombre, v_cantidad, v_ilimitado
+  FROM public.regalos
+  WHERE id = p_regalo_id
+  FOR UPDATE;
+
+  IF v_nombre IS NULL THEN
+    RETURN jsonb_build_object('success', false, 'mensaje', 'El regalo no existe.');
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.reservas_regalos
+    WHERE regalo_id = p_regalo_id AND invitacion_id = v_invitacion_id
+  ) THEN
+    RETURN jsonb_build_object('success', false, 'mensaje', 'Tu familia ya seleccionó este regalo.');
+  END IF;
+
+  SELECT count(*)::integer INTO v_reservados
+  FROM public.reservas_regalos
+  WHERE regalo_id = p_regalo_id;
+
+  IF NOT v_ilimitado AND v_cantidad <= 0 THEN
+    RETURN jsonb_build_object('success', false, 'mensaje', 'Este regalo todavía no tiene una cantidad disponible configurada.');
+  END IF;
+
+  IF NOT v_ilimitado AND v_reservados >= v_cantidad THEN
+    RETURN jsonb_build_object('success', false, 'mensaje', 'Este regalo se acaba de agotar. Actualiza la lista para ver las cantidades disponibles.');
+  END IF;
+
+  INSERT INTO public.reservas_regalos (regalo_id, invitacion_id)
+  VALUES (p_regalo_id, v_invitacion_id);
+
+  RETURN jsonb_build_object(
+    'success', true,
+    'mensaje', 'El regalo quedó seleccionado para tu invitación.',
+    'regalo', v_nombre,
+    'disponibles', CASE WHEN v_ilimitado THEN NULL ELSE v_cantidad - v_reservados - 1 END
+  );
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.consultar_catalogo_regalos(text) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.reservar_regalo(text, uuid) TO anon, authenticated;
+
+COMMIT;
