@@ -62,9 +62,10 @@ BEGIN
   LEFT JOIN LATERAL (
     SELECT count(*)::integer AS reservados,
            bool_or(rr.invitacion_id = v_invitacion_id) AS seleccionado_por_mi,
-           max(i.nombre) FILTER (WHERE rr.invitacion_id = v_invitacion_id) AS seleccionado_por
+           string_agg(DISTINCT COALESCE(i.nombre, inv.nombre_invitacion, 'Familia'), ', ' ORDER BY COALESCE(i.nombre, inv.nombre_invitacion, 'Familia')) AS seleccionado_por
     FROM public.reservas_regalos rr
     LEFT JOIN public.invitados i ON i.id = rr.invitado_id
+    LEFT JOIN public.invitaciones inv ON inv.id = rr.invitacion_id
     WHERE rr.regalo_id = g.id
   ) r ON true;
 
