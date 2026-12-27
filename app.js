@@ -156,9 +156,11 @@ async function loadGiftCatalog() {
           const total = Number(g.cantidad_total || 0);
           const reserved = Number(g.reservados || 0);
           const mine = !!g.seleccionado_por_mi;
-          const defined = total > 0;
-          const soldOut = defined && available <= 0;
-          const status = !defined ? "Cantidad por definir" : mine ? "Seleccionado por tu familia" : soldOut ? "Agotado" : available + " disponible(s)";
+          const giftKey = removeEmojis(g.nombre).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toUpperCase().trim();
+          const unlimited = giftKey === "ROPA DE 6 EN ADELANTE" || giftKey === "LLUVIA DE SOBRES";
+          const defined = unlimited || total > 0;
+          const soldOut = !unlimited && defined && available <= 0;
+          const status = mine ? "Seleccionado por tu familia" : unlimited ? "Disponible" : !defined ? "Cantidad por definir" : soldOut ? "Agotado" : available + " disponible(s)";
           const disabled = !defined || soldOut || mine;
           return `
           <article class="gift-card ${soldOut ? "is-reserved" : ""}">
@@ -172,8 +174,8 @@ async function loadGiftCatalog() {
               <h3>${escapeHtml(g.nombre)}</h3>
               <p class="gift-reference-note">Imagen de referencia. Puedes elegir una opción similar a tu gusto</p>
               ${g.descripcion ? `<p>${escapeHtml(g.descripcion)}</p>` : ""}
-              <p class="muted gift-quantity">Disponibles: <strong>${defined ? available + " de " + total : "por definir"}</strong>${defined ? " · Reservados: " + reserved : ""}</p>
-              ${mine ? '<button class="secondary gift-select-button gift-cancel-button" type="button" data-cancel-gift-id="' + escapeHtml(g.id) + '">Cambiar / quitar selección</button>' : '<button class="primary gift-select-button" type="button" data-gift-id="' + escapeHtml(g.id) + '" ' + (disabled ? "disabled" : "") + '>' + (soldOut ? "Agotado" : !defined ? "No disponible" : "Seleccionar 1 unidad") + '</button>'}
+               ${unlimited ? "" : '<p class="muted gift-quantity">Disponibles: <strong>' + (defined ? available + " de " + total : "por definir") + '</strong>' + (defined ? " · Reservados: " + reserved : "") + '</p>'}
+              ${mine ? '<button class="secondary gift-select-button gift-cancel-button" type="button" data-cancel-gift-id="' + escapeHtml(g.id) + '">Cambiar / quitar selección</button>' : '<button class="primary gift-select-button" type="button" data-gift-id="' + escapeHtml(g.id) + '" ' + (disabled ? "disabled" : "") + '>' + (soldOut ? "Agotado" : !defined ? "No disponible" : "Seleccionar regalo") + '</button>'}
             </div>
           </article>`;
         }).join("")}
@@ -218,9 +220,25 @@ async function cancelGiftReservation(giftId, button) {
   if (feedback) feedback.innerHTML = '<div class="notice">La reserva de ' + escapeHtml(data.regalo || "el regalo") + ' fue retirada. Ya puedes elegir otro producto.</div>';
 }
 
+function launchGiftCelebration() {
+  const layer = document.createElement("div");
+  layer.className = "gift-celebration-burst";
+  layer.setAttribute("aria-hidden", "true");
+  const pieces = ["♡","✦","🧸","✧","💙","♡","✦","🤍","🧸","✧","♡","✦","💫","♡"];
+  pieces.forEach((symbol, index) => {
+    const piece = document.createElement("span");
+    piece.textContent = symbol;
+    piece.style.setProperty("--angle", (index * (360 / pieces.length)) + "deg");
+    piece.style.setProperty("--delay", (index % 4 * 24) + "ms");
+    layer.appendChild(piece);
+  });
+  document.body.appendChild(layer);
+  window.setTimeout(() => layer.remove(), 1500);
+}
+
 async function reserveGift(giftId, button) {
   const giftName = button.closest(".gift-card")?.querySelector("h3")?.textContent || "este regalo";
-  if (!confirm("¿Confirmas que tu familia llevará una unidad de: " + giftName + "? Cada familia puede seleccionar una unidad de cada producto.")) return;
+  if (!confirm("¿Quieres seleccionar este regalo para tu familia: " + giftName + "?")) return;
   button.disabled = true;
   button.textContent = "Reservando…";
   const { data, error } = await supabase.rpc("reservar_regalo", {
@@ -235,7 +253,8 @@ async function reserveGift(giftId, button) {
   }
   await loadGiftCatalog();
   const feedback = document.querySelector("#gift-feedback");
-  if (feedback) feedback.innerHTML = '<div class="notice">¡Listo! ' + escapeHtml(data.regalo || "El regalo") + ' quedó reservado para tu familia.</div>';
+  if (feedback) feedback.innerHTML = '<div class="gift-celebration-message"><span aria-hidden="true">♡ ✦ 🧸 ✦ ♡</span><strong>¡Qué bonito detalle!</strong><span>' + escapeHtml(data.regalo || "El regalo") + ' quedó seleccionado para tu familia.</span></div>';
+  launchGiftCelebration();
 }
 
 function startDeadlineCountdown() {
