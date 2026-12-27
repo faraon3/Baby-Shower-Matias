@@ -1,4 +1,4 @@
--- Normaliza el nombre del bebé en el registro del evento sin depender de extensiones.
+-- Corrige el nombre del bebé en el campo real de public.evento.
 UPDATE public.evento
-SET bebe = 'Matias'
-WHERE lower(replace(bebe, 'í', 'i')) = 'matias';
+SET nombre_bebe = 'Matias'
+WHERE lower(replace(nombre_bebe, 'í', 'i')) = 'matias';
