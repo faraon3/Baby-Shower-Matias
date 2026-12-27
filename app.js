@@ -116,6 +116,9 @@ async function loadInvitation() {
             ${personas.map(p => `<div class="guest-response"><span class="guest-response-name">${escapeHtml(removeEmojis(p.nombre))}</span><div class="guest-choice-group" role="group" aria-label="Confirmación de ${escapeHtml(removeEmojis(p.nombre))}"><button type="button" class="guest-choice attend ${p.estado === "confirmado" ? "is-selected" : ""}" data-person-id="${escapeHtml(p.id)}" data-state="confirmado" ${deadlinePassed ? "disabled" : ""}>Sí, asistiré</button><button type="button" class="guest-choice decline ${p.estado === "no_asiste" ? "is-selected" : ""}" data-person-id="${escapeHtml(p.id)}" data-state="no_asiste" ${deadlinePassed ? "disabled" : ""}>No podré asistir</button></div></div>`).join("")}
           </div>
         </div>
+        <div id="rsvp-status" aria-live="polite">
+          ${personas.length && personas.every(p => p.estado && p.estado !== "pendiente") ? (() => { const allYes = personas.every(p => p.estado === "confirmado"); return '<div class="rsvp-success"><span class="rsvp-success-icon">♡</span><strong>' + (allYes ? '¡Qué alegría que nos acompañes!' : '¡Gracias por avisarnos!') + '</strong><span>' + (allYes ? 'Estamos felices de compartir este día contigo.' : 'Te enviaremos todo nuestro cariño ese día.') + '</span></div>'; })() : ""}
+        </div>
         ${deadlinePassed ? "" : '<div class="confirmation-deadline-note" role="note"><span aria-hidden="true">♡</span><div><strong>¡Tu respuesta es muy importante!</strong><p>Confírmanos si nos acompañas antes del <strong>5 de enero de 2027</strong>. ¡Gracias por ayudarnos a preparar este día tan especial!</p></div></div>'}
         <div class="actions invitation-actions">
           <a class="button secondary" href="#regalos">Ver lista de regalos</a>
@@ -325,6 +328,7 @@ function startEventCountdown() {
 async function saveInvitationResponses() {
   const button = document.querySelector("#save-responses");
   const feedback = document.querySelector("#feedback");
+  const statusPanel = document.querySelector("#rsvp-status");
   const rows = [...document.querySelectorAll(".guest-response")];
   const respuestas = rows.map(row => { const selected = row.querySelector(".guest-choice.is-selected"); return { id: row.querySelector(".guest-choice")?.dataset.personId, estado: selected?.dataset.state || "pendiente" }; });
   if (!respuestas.length) {
@@ -343,7 +347,8 @@ async function saveInvitationResponses() {
     return;
   }
   const chosen = respuestas.every(r => r.estado === "confirmado");
-  feedback.innerHTML = '<div class="rsvp-success"><span class="rsvp-success-icon">♡</span><strong>' + (chosen ? '¡Qué alegría que nos acompañes!' : '¡Gracias por avisarnos!') + '</strong><span>' + (chosen ? 'Estamos felices de compartir este día contigo.' : 'Te enviaremos todo nuestro cariño ese día.') + '</span></div>';
+  if (statusPanel) statusPanel.innerHTML = '<div class="rsvp-success"><span class="rsvp-success-icon">♡</span><strong>' + (chosen ? '¡Qué alegría que nos acompañes!' : '¡Gracias por avisarnos!') + '</strong><span>' + (chosen ? 'Estamos felices de compartir este día contigo.' : 'Te enviaremos todo nuestro cariño ese día.') + '</span></div>';
+  if (feedback) feedback.innerHTML = "";
   if (button) { button.textContent = "¡Respuesta guardada!"; button.classList.add("rsvp-saved"); }
   const celebration = document.createElement("div");
   celebration.className = "rsvp-celebration";
