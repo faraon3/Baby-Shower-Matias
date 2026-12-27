@@ -166,7 +166,7 @@ async function loadGiftCatalog() {
           <article class="gift-card ${soldOut ? "is-reserved" : ""}">
             <div class="gift-image-wrap gift-carousel" data-gift-carousel="${escapeHtml(g.id)}">
               ${(() => { const photos = Array.isArray(g.image_urls) && g.image_urls.length ? g.image_urls : (g.image_url ? [g.image_url] : []); return photos.length ? `
-                <img class="gift-carousel-image" src="${escapeHtml(photos[0])}" alt="${escapeHtml(g.nombre)}" loading="lazy">
+                <img class="gift-carousel-image" src="${escapeHtml(photos[0])}" alt="${escapeHtml(g.nombre)}" loading="lazy" decoding="async" fetchpriority="low">
                 ${photos.length > 1 ? `<button class="gift-carousel-arrow prev" type="button" data-carousel-prev aria-label="Imagen anterior">‹</button><button class="gift-carousel-arrow next" type="button" data-carousel-next aria-label="Imagen siguiente">›</button><div class="gift-carousel-count">1 / ${photos.length}</div><div class="gift-carousel-dots">${photos.map((_,i) => `<button type="button" data-carousel-dot="${i}" class="${i===0?"active":""}" aria-label="Ver imagen ${i+1}"></button>`).join("")}</div>` : ""}` : '<div class="gift-image-placeholder" aria-hidden="true">🧸</div>'; })()}
               <span class="gift-status ${soldOut || mine ? "reserved" : "available"}">${status}</span>
             </div>
@@ -182,25 +182,64 @@ async function loadGiftCatalog() {
       </div>
       <div id="gift-feedback" aria-live="polite"></div>
     </section>`;
-  document.querySelectorAll("[data-gift-carousel]").forEach(box => {
-    const gift = gifts.find(item => item.id === box.dataset.giftCarousel);
+  // Un solo controlador para todos los carruseles y botones: menos listeners y mejor respuesta móvil.
+  const catalogGrid = document.querySelector(".gift-catalog-grid");
+  const carouselState = new Map();
+  gifts.forEach(gift => {
     const photos = Array.isArray(gift?.image_urls) && gift.image_urls.length ? gift.image_urls : (gift?.image_url ? [gift.image_url] : []);
-    if (photos.length < 2) return;
-    let index = 0;
-    const show = next => {
-      index = (next + photos.length) % photos.length;
-      box.querySelector(".gift-carousel-image").src = photos[index];
-      box.querySelector(".gift-carousel-count").textContent = (index + 1) + " / " + photos.length;
-      box.querySelectorAll("[data-carousel-dot]").forEach((dot,i) => dot.classList.toggle("active", i === index));
-    };
-    box.querySelector("[data-carousel-prev]")?.addEventListener("click", () => show(index - 1));
-    box.querySelector("[data-carousel-next]")?.addEventListener("click", () => show(index + 1));
-    box.querySelectorAll("[data-carousel-dot]").forEach(dot => dot.addEventListener("click", () => show(Number(dot.dataset.carouselDot))));
+    if (photos.length > 1) carouselState.set(String(gift.id), { photos, index: 0 });
   });
-  document.querySelectorAll("[data-gift-id]").forEach(button => {
-    button.addEventListener("click", () => reserveGift(button.dataset.giftId, button));
+  const warmImage = src => {
+    if (!src) return;
+    const img = new Image();
+    img.decoding = "async";
+    img.src = src;
+  };
+  const showCarousel = (box, next) => {
+    const state = carouselState.get(String(box.dataset.giftCarousel));
+    if (!state) return;
+    state.index = (next + state.photos.length) % state.photos.length;
+    const image = box.querySelector(".gift-carousel-image");
+    const src = state.photos[state.index];
+    if (image.dataset.currentSrc !== src) {
+      image.dataset.currentSrc = src;
+      image.src = src;
+    }
+    const count = box.querySelector(".gift-carousel-count");
+    if (count) count.textContent = (state.index + 1) + " / " + state.photos.length;
+    box.querySelectorAll("[data-carousel-dot]").forEach((dot,i) => dot.classList.toggle("active", i === state.index));
+    warmImage(state.photos[(state.index + 1) % state.photos.length]);
+  };
+  catalogGrid?.addEventListener("click", event => {
+    const arrow = event.target.closest("[data-carousel-prev], [data-carousel-next], [data-carousel-dot]");
+    if (arrow) {
+      const box = arrow.closest("[data-gift-carousel]");
+      const state = box && carouselState.get(String(box.dataset.giftCarousel));
+      if (!state) return;
+      if (arrow.hasAttribute("data-carousel-prev")) showCarousel(box, state.index - 1);
+      else if (arrow.hasAttribute("data-carousel-next")) showCarousel(box, state.index + 1);
+      else showCarousel(box, Number(arrow.dataset.carouselDot));
+      return;
+    }
+    const reserve = event.target.closest("[data-gift-id]");
+    if (reserve) { reserveGift(reserve.dataset.giftId, reserve); return; }
+    const cancel = event.target.closest("[data-cancel-gift-id]");
+    if (cancel) cancelGiftReservation(cancel.dataset.cancelGiftId, cancel);
   });
-  document.querySelectorAll("[data-cancel-gift-id]").forEach(button => button.addEventListener("click", () => cancelGiftReservation(button.dataset.cancelGiftId, button)));
+  // Gestos táctiles sencillos para cambiar fotos con el dedo.
+  catalogGrid?.querySelectorAll("[data-gift-carousel]").forEach(box => {
+    let startX = 0, startY = 0;
+    box.addEventListener("touchstart", event => {
+      const touch = event.changedTouches[0]; startX = touch.clientX; startY = touch.clientY;
+    }, { passive: true });
+    box.addEventListener("touchend", event => {
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - startX, dy = touch.clientY - startY;
+      if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      const state = carouselState.get(String(box.dataset.giftCarousel));
+      if (state) showCarousel(box, state.index + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  });
 }
 
 async function cancelGiftReservation(giftId, button) {
