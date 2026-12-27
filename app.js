@@ -185,6 +185,7 @@ async function loadGiftCatalog() {
                 <img class="gift-carousel-image" src="${escapeHtml(photos[0])}" alt="${escapeHtml(g.nombre)}" loading="lazy" decoding="async" fetchpriority="low">
                 ${photos.length > 1 ? `<button class="gift-carousel-arrow prev" type="button" data-carousel-prev aria-label="Imagen anterior">‹</button><button class="gift-carousel-arrow next" type="button" data-carousel-next aria-label="Imagen siguiente">›</button><div class="gift-carousel-count">1 / ${photos.length}</div><div class="gift-carousel-dots">${photos.map((_,i) => `<button type="button" data-carousel-dot="${i}" class="${i===0?"active":""}" aria-label="Ver imagen ${i+1}"></button>`).join("")}</div>` : ""}` : '<div class="gift-image-placeholder" aria-hidden="true">🧸</div>'; })()}
               <span class="gift-status ${soldOut || mine ? "reserved" : "available"}">${status}</span>
+              ${g.seleccionado_por ? `<small class="gift-selected-by">Ya seleccionado por: ${escapeHtml(g.seleccionado_por)}</small>` : ""}
             </div>
             <div class="gift-card-body">
               <h3>${escapeHtml(g.nombre)}</h3>
@@ -312,7 +313,7 @@ async function reserveGift(giftId, button, personId) {
   }
   await loadGiftCatalog();
   const feedback = document.querySelector("#gift-feedback");
-  if (feedback) feedback.innerHTML = '<div class="gift-celebration-message"><span aria-hidden="true">♡ ✦ 🧸 ✦ ♡</span><strong>¡Qué bonito detalle!</strong><span>' + escapeHtml(data.regalo || "El regalo") + ' quedó seleccionado para tu familia.</span></div>';
+  if (feedback) feedback.innerHTML = '<div class="gift-celebration-message"><span aria-hidden="true">♡ ✦ 🧸 ✦ ♡</span><strong>¡Qué bonito detalle!</strong><span>' + escapeHtml(data.regalo || "El regalo") + ' quedó seleccionado por ' + escapeHtml(personName) + ' para tu familia.</span></div>';
   launchGiftCelebration();
 }
 
