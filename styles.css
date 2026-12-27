@@ -1226,3 +1226,25 @@ body {
 @media(max-width:760px){
  #guest-rows .invitation-edit-trigger{font-size:.68rem}
 }
+
+
+/* Aviso importante: cover en pañales, acorde a la invitación */
+.cover-diaper-note{
+ display:flex;align-items:center;gap:12px;margin:18px 0 20px;padding:14px 16px;
+ border:1px solid #e4d3c2;border-left:4px solid #b98b68;border-radius:14px;
+ background:linear-gradient(135deg,#fffaf4,#f7f1e9);
+ color:#34566a;box-shadow:0 5px 16px rgba(75,83,88,.045)
+}
+.cover-diaper-note .cover-note-icon{
+ flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;
+ border-radius:50%;background:#f1e4d7;color:#a97855;font-size:1.25rem
+}
+.cover-diaper-note strong{
+ display:block;margin-bottom:3px;color:#986d4e;font-size:.68rem;
+ letter-spacing:.09em;font-weight:850
+}
+.cover-diaper-note p{margin:0;color:#36586b;font-size:.9rem;line-height:1.4;font-weight:650}
+@media(max-width:480px){
+ .cover-diaper-note{margin:15px 0;padding:12px;gap:10px}
+ .cover-diaper-note p{font-size:.84rem}
+}
