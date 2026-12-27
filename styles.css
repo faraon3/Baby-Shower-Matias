@@ -1330,3 +1330,137 @@ body {
 .gift-card.is-reserved:hover{
   transform:none;
 }
+
+
+/* Panel de administración: tabla de invitados legible y con espacio real */
+@media (min-width: 761px){
+  .panel-card:has(#guest-rows){
+    width:min(1280px, calc(100vw - 64px))!important;
+    max-width:1280px!important;
+  }
+}
+.panel-card .table-wrap:has(#guest-rows){
+  width:100%!important;
+  max-width:100%!important;
+  overflow-x:auto!important;
+  overflow-y:visible!important;
+  -webkit-overflow-scrolling:touch;
+  border:1px solid #e1e8eb;
+  border-radius:14px;
+  background:#fff;
+}
+.panel-card .table-wrap:has(#guest-rows) table{
+  width:100%!important;
+  min-width:1080px!important;
+  max-width:none!important;
+  table-layout:fixed!important;
+  border-collapse:separate!important;
+  border-spacing:0!important;
+}
+.panel-card .table-wrap:has(#guest-rows) th,
+.panel-card .table-wrap:has(#guest-rows) td{
+  box-sizing:border-box!important;
+  padding:13px 12px!important;
+  vertical-align:middle!important;
+  white-space:normal!important;
+  overflow-wrap:break-word!important;
+  word-break:normal!important;
+  font-size:.78rem!important;
+  line-height:1.35!important;
+}
+.panel-card .table-wrap:has(#guest-rows) thead th{
+  position:sticky;
+  top:0;
+  z-index:2;
+  padding-top:15px!important;
+  padding-bottom:15px!important;
+  color:#526b7b;
+  background:#f5f8fa;
+  font-size:.72rem!important;
+  font-weight:800;
+  text-align:left;
+  border-bottom:1px solid #dfe7eb;
+}
+.panel-card .table-wrap:has(#guest-rows) tbody td{
+  border-bottom:1px solid #e8edef;
+}
+.panel-card .table-wrap:has(#guest-rows) tbody tr:last-child td{
+  border-bottom:0;
+}
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(1),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(1){width:20%!important}
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(2),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(2){width:8%!important;text-align:center}
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(3),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(3){width:19%!important}
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(4),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(4){width:14%!important}
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(5),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(5){width:14%!important}
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(6),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(6){width:7%!important;text-align:center}
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(7),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(7){width:18%!important}
+#guest-rows .family-summary td:nth-child(3) .status,
+#guest-rows .family-summary td:nth-child(5) .status{
+  display:inline-flex;
+  max-width:100%;
+  justify-content:center;
+  text-align:center;
+  white-space:normal;
+  padding:6px 9px;
+  line-height:1.25;
+}
+#guest-rows .family-summary td:nth-child(3) .group-count{
+  display:block;
+  margin-top:7px;
+  color:#71818b;
+  font-size:.68rem!important;
+  line-height:1.4!important;
+}
+#guest-rows .family-summary td:nth-child(4) .small-btn,
+#guest-rows .family-summary td:nth-child(5) .small-btn{
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.25;
+}
+#guest-rows .invitation-manage-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:7px;
+  flex-wrap:wrap;
+  min-width:0;
+}
+#guest-rows .invitation-manage-actions .individual-actions,
+#guest-rows .invitation-manage-actions .row-actions{
+  display:flex;
+  align-items:center;
+  flex-wrap:nowrap;
+  gap:5px;
+  min-width:0;
+}
+#guest-rows .invitation-manage-actions .small-btn{
+  min-width:32px;
+  min-height:32px;
+  padding:6px 8px;
+  font-size:.72rem;
+}
+#guest-rows .invitation-manage-actions .invitation-delete-btn{
+  flex:0 0 auto;
+  min-width:62px;
+}
+#guest-rows .invitation-edit-trigger{
+  font-size:.8rem!important;
+  gap:9px;
+}
+@media(max-width:760px){
+  .panel-card .table-wrap:has(#guest-rows) table{
+    min-width:980px!important;
+  }
+  .panel-card .table-wrap:has(#guest-rows) th,
+  .panel-card .table-wrap:has(#guest-rows) td{
+    padding:11px 9px!important;
+  }
+}
