@@ -140,7 +140,20 @@ async function loadGiftCatalog() {
   if (!code) return setError("Abre la lista desde el enlace de tu invitación personalizada.");
   const { data, error } = await supabase.rpc("consultar_catalogo_regalos", { p_codigo: code });
   if (error || !data?.success) {
-    return setError(data?.mensaje || "No fue posible cargar la lista de regalos. Intenta nuevamente.");
+    const message = data?.mensaje || error?.message || "";
+    const normalized = String(message).toLowerCase();
+    const noAsisten = normalized.includes("ningún integrante") || normalized.includes("ningun integrante") || normalized.includes("acceso a la lista de regalos está deshabilitado");
+    if (noAsisten) {
+      app.innerHTML = `
+        <section class="panel-card gift-access-closed-page">
+          <div class="bear-mark" aria-hidden="true">🧸</div>
+          <h2>Gracias por avisarnos</h2>
+          <p>Como ningún integrante de esta invitación asistirá al evento, el acceso a la lista de regalos está deshabilitado.</p>
+          <a class="button secondary" href="./?codigo=${encodeURIComponent(code)}">Volver a mi invitación</a>
+        </section>`;
+      return;
+    }
+    return setError(message || "No fue posible cargar la lista de regalos. Intenta nuevamente.");
   }
   const gifts = Array.isArray(data.regalos) ? data.regalos : [];
   const selected = gifts.filter(g => g.seleccionado_por_mi);
@@ -345,6 +358,14 @@ async function saveInvitationResponses() {
   const chosen = respuestas.every(r => r.estado === "confirmado");
   feedback.innerHTML = '<div class="rsvp-success"><span class="rsvp-success-icon">♡</span><strong>' + (chosen ? '¡Qué alegría que nos acompañes!' : '¡Gracias por avisarnos!') + '</strong><span>' + (chosen ? 'Estamos felices de compartir este día contigo.' : 'Te enviaremos todo nuestro cariño ese día.') + '</span></div>';
   if (button) { button.textContent = "¡Respuesta guardada!"; button.classList.add("rsvp-saved"); }
+  const allDeclined = respuestas.length > 0 && respuestas.every(r => r.estado === "no_asiste");
+  if (allDeclined) {
+    document.querySelector('a[href="#regalos"]')?.remove();
+    const giftNotice = document.createElement("div");
+    giftNotice.className = "notice gift-access-closed";
+    giftNotice.textContent = "Como ningún integrante de esta invitación asistirá al evento, el acceso a la lista de regalos está deshabilitado. 💙";
+    document.querySelector(".invitation-actions")?.appendChild(giftNotice);
+  }
   const celebration = document.createElement("div");
   celebration.className = "rsvp-celebration";
   celebration.setAttribute("aria-hidden", "true");
