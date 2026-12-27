@@ -45,6 +45,8 @@ const removeEmojis = (value = "") => String(value)
 const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, c => ({
   "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
 }[c]));
+const titleCaseName = (value = "") => String(value).trim().toLocaleLowerCase("es-CO").replace(/(^|[\s-])([\p{L}])/gu, (_, separator, letter) => separator + letter.toLocaleUpperCase("es-CO"));
+
 const prettyDate = value => value ? new Date(value + "T12:00:00").toLocaleDateString("es-CO", {
   weekday:"long", day:"numeric", month:"long", year:"numeric"
 }) : "Por confirmar";
@@ -460,7 +462,7 @@ async function loadAdmin() {
         <table><thead><tr><th>Invitación</th><th>Persona(s)</th><th>Integrantes</th><th>Asistencia</th><th>WhatsApp</th><th>Envío</th><th>Enlace</th><th>Gestionar</th></tr></thead><tbody id="guest-rows"></tbody></table>
       </div>
       <div class="toolbar"><h3>Regalos (${gifts.length})</h3><button class="primary" id="add-gift" type="button">＋ Agregar</button></div>
-      <div class="table-wrap gift-admin-wrap" id="gifts-table"><table class="gift-admin-table"><thead><tr><th>Foto</th><th>Nombre <small>(doble clic para editar)</small></th><th>Total</th><th>Reserv.</th><th>Disp.</th><th>Acciones</th></tr></thead><tbody>${gifts.map(g => { const total = Number(g.cantidad_total || 0); const reserved = giftReservations.filter(r => r.regalo_id === g.id).length; const imgs = g.image_urls?.length ? g.image_urls : (g.image_url ? [g.image_url] : []); return `<tr><td>${imgs[0] ? '<img class="admin-gift-thumb" src="' + escapeHtml(imgs[0]) + '" alt="">' : "🧸"}</td><td><span class="gift-name-edit" data-inline-gift-name="${g.id}" title="Doble clic para cambiar el nombre">${escapeHtml(removeEmojis(g.nombre))}</span><small>${escapeHtml(g.categoria || "")}</small></td><td>${total || "—"}</td><td>${reserved}</td><td>${total ? Math.max(0,total-reserved) : "—"}</td><td><div class="gift-row-actions"><button class="small-btn secondary" data-gift-photos="${g.id}" type="button">Fotos ${imgs.length ? "(" + imgs.length + ")" : ""}</button><button class="small-btn secondary" data-edit-gift="${g.id}" type="button">Más</button><button class="small-btn danger" data-delete-gift="${g.id}" type="button" ${reserved ? "disabled title='Tiene reservas'" : ""}>×</button></div></td></tr>`; }).join("")}</tbody></table></div>
+      <div class="table-wrap gift-admin-wrap" id="gifts-table"><table class="gift-admin-table"><thead><tr><th>Foto</th><th>Nombre <small>(doble clic para editar)</small></th><th>Total</th><th>Reserv.</th><th>Disp.</th><th>Acciones</th></tr></thead><tbody>${gifts.map(g => { const total = Number(g.cantidad_total || 0); const reserved = giftReservations.filter(r => r.regalo_id === g.id).length; const imgs = g.image_urls?.length ? g.image_urls : (g.image_url ? [g.image_url] : []); return `<tr><td>${imgs[0] ? '<img class="admin-gift-thumb" src="' + escapeHtml(imgs[0]) + '" alt="">' : "🧸"}</td><td><span class="gift-name-edit" data-inline-gift-name="${g.id}" title="Doble clic para cambiar el nombre">${escapeHtml(titleCaseName(removeEmojis(g.nombre)))}</span><small>${escapeHtml(g.categoria || "")}</small></td><td>${total || "—"}</td><td>${reserved}</td><td>${total ? Math.max(0,total-reserved) : "—"}</td><td><div class="gift-row-actions"><button class="small-btn secondary" data-gift-photos="${g.id}" type="button">Fotos ${imgs.length ? "(" + imgs.length + ")" : ""}</button><button class="small-btn secondary" data-edit-gift="${g.id}" type="button">Más</button><button class="small-btn danger" data-delete-gift="${g.id}" type="button" ${reserved ? "disabled title='Tiene reservas'" : ""}>×</button></div></td></tr>`; }).join("")}</tbody></table></div>
       <div id="gift-admin-feedback" aria-live="polite"></div>
       <div class="toolbar"><h3>Regalos reservados (${giftReservations.length})</h3></div>
       <div class="table-wrap" id="gift-reservations-table"><table><thead><tr><th>Regalo</th><th>Familia / invitación</th><th>Fecha de selección</th></tr></thead><tbody>${giftReservations.map(r => `<tr><td>${escapeHtml(r.regalo)}</td><td>${escapeHtml(r.invitacion)}</td><td>${r.fecha ? escapeHtml(new Date(r.fecha).toLocaleString("es-CO")) : "—"}</td></tr>`).join("") || '<tr><td colspan="3">Todavía no hay regalos reservados.</td></tr>'}</tbody></table></div>
@@ -745,7 +747,7 @@ function renderGuestRows() {
     const details = members.map(g => {
       const stateLabel = g.estado === "confirmado" ? "Confirmado" : g.estado === "no_asiste" ? "No asiste" : "Pendiente";
       return `<div class="family-member">
-        <span class="family-member-name">${escapeHtml(removeEmojis(g.nombre))}</span>
+        <span class="family-member-name">${escapeHtml(titleCaseName(removeEmojis(g.nombre)))}</span>
         <span class="member-state">${stateLabel}</span>
         <div class="row-actions">
           <button class="small-btn icon-btn state-confirmado ${g.estado === "confirmado" ? "is-active" : ""}" title="Confirmar" aria-label="Confirmar" data-id="${g.id}" data-state="confirmado">✓</button>
@@ -755,8 +757,8 @@ function renderGuestRows() {
       </div>`;
     }).join("");
     return `<tr class="family-summary">
-      <td class="invitation-name-cell"><span class="editable-name invitation-edit-name" data-edit-invitation="${inv.id || ""}" title="Doble clic para editar nombre de invitación">${escapeHtml(removeEmojis(inv.nombre_invitacion || label))}</span></td>
-      <td class="person-name-cell">${members.map(g => `<span class="editable-name person-edit-name" data-edit-guest="${g.id}" title="Doble clic para editar nombre de esta persona">${escapeHtml(removeEmojis(g.nombre))}</span>`).join("")}</td>
+      <td class="invitation-name-cell"><span class="editable-name invitation-edit-name" data-edit-invitation="${inv.id || ""}" title="Doble clic para editar nombre de invitación">${escapeHtml(titleCaseName(removeEmojis(inv.nombre_invitacion || label)))}</span></td>
+      <td class="person-name-cell">${members.map(g => `<span class="editable-name person-edit-name" data-edit-guest="${g.id}" title="Doble clic para editar nombre de esta persona">${escapeHtml(titleCaseName(removeEmojis(g.nombre)))}</span>`).join("")}</td>
       <td>${members.length}</td>
       <td><span class="status ${statusClass}">${status}</span><small class="group-count">${confirmed} confirmados · ${pending} pendientes · ${absent} no asisten</small></td>
       <td><button class="small-btn secondary" type="button" data-edit-phone="${inv.id || ""}">${inv.telefono_whatsapp ? escapeHtml(inv.telefono_whatsapp) : "＋ Añadir número"}</button></td>
