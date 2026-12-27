@@ -157,7 +157,7 @@ async function loadGiftCatalog() {
           const reserved = Number(g.reservados || 0);
           const mine = !!g.seleccionado_por_mi;
           const giftKey = removeEmojis(g.nombre).toUpperCase().trim();
-          const unlimited = giftKey === "ROPA DE 6 EN ADELANTE" || giftKey === "LLUVIA DE SOBRES";
+          const unlimited = (giftKey.startsWith("ROPA DE 6") && giftKey.includes("ADELANTE")) || giftKey === "LLUVIA DE SOBRES";
           const defined = unlimited || total > 0;
           const soldOut = !unlimited && defined && available <= 0;
           const status = mine ? "Seleccionado por tu familia" : unlimited ? "Disponible" : !defined ? "Cantidad por definir" : soldOut ? "Agotado" : available + " disponible(s)";
