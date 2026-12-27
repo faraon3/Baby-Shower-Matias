@@ -96,7 +96,7 @@ async function loadInvitation() {
         <div class="hero-flourish">♡ · ✦ · ♡</div>
       </div>
       <div class="invite-body">
-        <p class="welcome">Hola,</p>
+        <p class="welcome">Hola ${escapeHtml(greetingName)},</p>
         <p class="invitation-message">Hay momentos que se esperan con el corazón lleno de amor. Muy pronto llegará nuestro pequeño Matías y queremos compartir contigo la alegría de esta nueva aventura. Tu compañía hará que este día sea aún más especial. Nos encantará abrazarte y celebrar juntos su llegada.</p>
         <div class="cover-diaper-note" role="note" aria-label="Información importante">
           <span class="cover-note-icon" aria-hidden="true">♡</span>
