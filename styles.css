@@ -984,3 +984,24 @@ body {
  .invitation-edit-name{font-size:.73rem!important}
  .person-edit-name{font-size:.68rem!important}
 }
+
+
+/* Columnas independientes: nombre de invitación junto al nombre de persona */
+#guest-rows .invitation-name-cell,#guest-rows .person-name-cell{vertical-align:middle!important;overflow-wrap:anywhere}
+#guest-rows .invitation-name-cell{width:17%;min-width:125px}
+#guest-rows .person-name-cell{width:17%;min-width:115px}
+#guest-rows .invitation-edit-name,#guest-rows .person-edit-name{
+ display:block;width:fit-content;max-width:100%;margin:2px 0;
+ font-size:.74rem!important;line-height:1.25;cursor:text;
+ text-decoration:underline;text-decoration-style:dotted;text-decoration-color:#b8cbd2;text-underline-offset:3px
+}
+#guest-rows .invitation-edit-name{font-weight:800;color:#28566d}
+#guest-rows .person-edit-name{font-weight:600;color:#536c79}
+#guest-rows .invitation-edit-name:hover,#guest-rows .person-edit-name:hover{color:#1b7890;text-decoration-style:solid}
+@media(max-width:760px){
+ .panel-card .table-wrap:has(#guest-rows){overflow-x:auto}
+ .panel-card .table-wrap:has(#guest-rows) table{min-width:790px!important;table-layout:fixed}
+ #guest-rows .invitation-name-cell{width:16%;min-width:125px}
+ #guest-rows .person-name-cell{width:16%;min-width:125px}
+ #guest-rows .invitation-edit-name,#guest-rows .person-edit-name{font-size:.69rem!important}
+}
