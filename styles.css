@@ -1546,3 +1546,38 @@ body{
   .invitation-premium .event-countdown{margin:15px auto 2px;padding:11px 10px}
   .invitation-premium .event-countdown .section-kicker{font-size:.59rem}
 }
+
+
+/* Aviso breve y destacado para confirmar asistencia antes del 5 de enero */
+.confirmation-deadline-note{
+  display:flex;
+  align-items:flex-start;
+  gap:13px;
+  margin:20px 0 18px;
+  padding:16px 18px;
+  border:1px solid #ead9a8;
+  border-radius:16px;
+  background:linear-gradient(120deg,#fff8e8 0%,#f1f8f7 100%);
+  color:#34596a;
+  box-shadow:0 7px 18px rgba(75,105,115,.07);
+}
+.confirmation-deadline-note>span{
+  flex:0 0 auto;
+  color:#c17e91;
+  font-size:1.45rem;
+  line-height:1.2;
+}
+.confirmation-deadline-note strong{
+  color:#24556b;
+  font-weight:850;
+}
+.confirmation-deadline-note p{
+  margin:4px 0 0;
+  color:#607782;
+  font-size:.91rem;
+  line-height:1.5;
+}
+@media(max-width:480px){
+  .confirmation-deadline-note{padding:13px 14px;gap:10px}
+  .confirmation-deadline-note p{font-size:.84rem}
+}
