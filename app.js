@@ -344,14 +344,6 @@ async function saveInvitationResponses() {
   const chosen = respuestas.every(r => r.estado === "confirmado");
   feedback.innerHTML = '<div class="rsvp-success"><span class="rsvp-success-icon">♡</span><strong>' + (chosen ? '¡Qué alegría que nos acompañes!' : '¡Gracias por avisarnos!') + '</strong><span>' + (chosen ? 'Estamos felices de compartir este día contigo.' : 'Te enviaremos todo nuestro cariño ese día.') + '</span></div>';
   if (button) { button.textContent = "¡Respuesta guardada!"; button.classList.add("rsvp-saved"); }
-  const allDeclined = respuestas.length > 0 && respuestas.every(r => r.estado === "no_asiste");
-  if (allDeclined) {
-    document.querySelector('a[href="#regalos"]')?.remove();
-    const giftNotice = document.createElement("div");
-    giftNotice.className = "notice gift-access-closed";
-    giftNotice.textContent = "Como ningún integrante de esta invitación asistirá al evento, el acceso a la lista de regalos está deshabilitado. 💙";
-    document.querySelector(".invitation-actions")?.appendChild(giftNotice);
-  }
   const celebration = document.createElement("div");
   celebration.className = "rsvp-celebration";
   celebration.setAttribute("aria-hidden", "true");
