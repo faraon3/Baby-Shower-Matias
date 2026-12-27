@@ -158,7 +158,7 @@ async function loadGiftCatalog() {
       </div>
       <div class="gift-my-selections">
         <h3>Tu detalle para Matias</h3>
-        ${selected.length ? selected.map(g => `<span class="gift-selected-chip">${escapeHtml(g.nombre)}</span>`).join("") : '<p class="muted">Aún no has elegido un detalle. Puedes escoger el que más te guste.</p>'}
+        ${selected.length ? `<div class="gift-selected-list">${selected.map(g => { const photo = Array.isArray(g.image_urls) && g.image_urls.length ? g.image_urls[0] : g.image_url; return `<div class="gift-selected-item"><div class="gift-selected-thumb">${photo ? `<img src="${escapeHtml(photo)}" alt="" loading="lazy">` : '<span aria-hidden="true">🧸</span>'}</div><span class="gift-selected-name">${escapeHtml(g.nombre)}</span><button class="gift-selected-remove" type="button" data-cancel-gift-id="${escapeHtml(g.id)}" data-gift-name="${escapeHtml(g.nombre)}" aria-label="Quitar ${escapeHtml(g.nombre)} de mis detalles" title="Quitar este detalle">×</button></div>`; }).join("")}</div>` : '<p class="muted">Aún no has elegido un detalle. Puedes escoger el que más te guste.</p>'}
       </div>
       <div class="gift-catalog-grid">
         ${gifts.map(g => {
@@ -192,6 +192,11 @@ async function loadGiftCatalog() {
       </div>
       <div id="gift-feedback" aria-live="polite"></div>
     </section>`;
+  // Permite retirar una elección desde el resumen superior.
+  document.querySelector(".gift-selected-list")?.addEventListener("click", event => {
+    const remove = event.target.closest("[data-cancel-gift-id]");
+    if (remove) cancelGiftReservation(remove.dataset.cancelGiftId, remove);
+  });
   // Un solo controlador para todos los carruseles y botones: menos listeners y mejor respuesta móvil.
   const catalogGrid = document.querySelector(".gift-catalog-grid");
   const carouselState = new Map();
@@ -253,7 +258,7 @@ async function loadGiftCatalog() {
 }
 
 async function cancelGiftReservation(giftId, button) {
-  const giftName = button.closest(".gift-card")?.querySelector("h3")?.textContent || "este regalo";
+  const giftName = button.dataset.giftName || button.closest(".gift-card")?.querySelector("h3")?.textContent || "este detalle";
   if (!confirm("¿Quieres quitar la reserva de " + giftName + "? La unidad volverá a estar disponible para todas las familias.")) return;
   button.disabled = true;
   button.textContent = "Actualizando…";
