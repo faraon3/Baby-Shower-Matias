@@ -92,6 +92,10 @@ async function loadInvitation() {
         <p class="script-line">Con mucha ilusión te invitamos a celebrar…</p>
         <h1>La llegada de</h1>
         <h1 class="baby-name">Matias Soto Herrera</h1>
+        <div class="event-countdown">
+          <div class="section-kicker">FALTAN PARA CELEBRAR JUNTOS</div>
+          <div id="event-countdown-value" class="countdown-value"></div>
+        </div>
         <div class="hero-flourish">♡ · ✦ · ♡</div>
       </div>
       <div class="invite-body">
@@ -112,11 +116,6 @@ async function loadInvitation() {
             ${personas.map(p => `<div class="guest-response"><span class="guest-response-name">${escapeHtml(removeEmojis(p.nombre))}</span><div class="guest-choice-group" role="group" aria-label="Confirmación de ${escapeHtml(removeEmojis(p.nombre))}"><button type="button" class="guest-choice attend ${p.estado === "confirmado" ? "is-selected" : ""}" data-person-id="${escapeHtml(p.id)}" data-state="confirmado" ${deadlinePassed ? "disabled" : ""}>Sí, asistiré</button><button type="button" class="guest-choice decline ${p.estado === "no_asiste" ? "is-selected" : ""}" data-person-id="${escapeHtml(p.id)}" data-state="no_asiste" ${deadlinePassed ? "disabled" : ""}>No podré asistir</button></div></div>`).join("")}
           </div>
         </div>
-        <div class="countdown-card">
-          <div class="section-kicker">CONFIRMA ANTES DEL 5 DE ENERO DE 2027</div>
-          <p>${deadlinePassed ? "El plazo para confirmar ha finalizado." : "Tu respuesta se guardará automáticamente al elegir una opción."}</p>
-          <div id="deadline-countdown" class="countdown-value"></div>
-        </div>
         <div class="actions invitation-actions">
           <a class="button secondary" href="#regalos">Ver lista de regalos</a>
         </div>
@@ -125,7 +124,7 @@ async function loadInvitation() {
         <p class="closing-note">Con todo nuestro cariño,<br><strong>La familia de Matias</strong> ♡</p>
       </div>
     </section>`;
-  if (!deadlinePassed) startDeadlineCountdown();
+  startEventCountdown();
   document.querySelectorAll(".guest-choice").forEach(button => button.addEventListener("click", async () => {
     const row = button.closest(".guest-response");
     row.querySelectorAll(".guest-choice").forEach(choice => choice.classList.remove("is-selected"));
@@ -303,9 +302,10 @@ async function reserveGift(giftId, button) {
   launchGiftCelebration();
 }
 
-function startDeadlineCountdown() {
-  const target = new Date("2027-01-06T05:00:00Z").getTime(); // 5 de enero, 11:59 p. m. en Bogotá
-  const node = document.querySelector("#deadline-countdown");
+function startEventCountdown() {
+  // 16 de enero de 2027, 3:00 p. m. en Bogotá (UTC-5).
+  const target = new Date("2027-01-16T20:00:00Z").getTime();
+  const node = document.querySelector("#event-countdown-value");
   if (!node) return;
   const update = () => {
     const remaining = Math.max(0, target - Date.now());
@@ -314,7 +314,7 @@ function startDeadlineCountdown() {
     const minutes = Math.floor((remaining % 3600000) / 60000);
     const seconds = Math.floor((remaining % 60000) / 1000);
     node.textContent = remaining === 0
-      ? "Plazo finalizado"
+      ? "¡Llegó el gran día!"
       : days + " días · " + hours + " horas · " + minutes + " minutos · " + seconds + " segundos";
   };
   update();
