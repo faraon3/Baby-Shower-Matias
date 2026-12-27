@@ -1248,3 +1248,40 @@ body {
  .cover-diaper-note{margin:15px 0;padding:12px;gap:10px}
  .cover-diaper-note p{font-size:.84rem}
 }
+
+
+/* Identificación del integrante y selección comunal de regalos */
+.gift-selector-person {
+  margin: 18px 0 24px;
+  padding: 16px;
+  border: 1px solid rgba(72, 104, 135, .18);
+  border-radius: 16px;
+  background: #f7f9fc;
+}
+.gift-selector-person label {
+  display: block;
+  margin-bottom: 8px;
+  color: #263c55;
+  font-weight: 700;
+}
+.gift-selector-person select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #cbd6e2;
+  border-radius: 10px;
+  background: #fff;
+  color: #263c55;
+  font: inherit;
+}
+.gift-selector-person p {
+  margin: 8px 0 0;
+  font-size: .86rem;
+}
+.gift-selected-by {
+  display: block;
+  margin-top: 7px;
+  color: #526b83;
+  font-size: .78rem;
+  line-height: 1.35;
+}
