@@ -142,6 +142,8 @@ async function loadGiftCatalog() {
   }
   const gifts = Array.isArray(data.regalos) ? data.regalos : [];
   const selected = gifts.filter(g => g.seleccionado_por_mi);
+  const people = Array.isArray(data.personas) ? data.personas : [];
+  let selectedPersonId = "";
   app.innerHTML = `
     <section class="panel-card gift-catalog-page">
       <div class="gift-catalog-heading">
@@ -153,8 +155,16 @@ async function loadGiftCatalog() {
         <a class="button secondary" href="./?codigo=${encodeURIComponent(code)}">Volver a mi invitación</a>
       </div>
       <div class="gift-my-selections">
-        <h3>Mis regalos seleccionados (${selected.length})</h3>
-        ${selected.length ? selected.map(g => `<span class="gift-selected-chip">${escapeHtml(g.nombre)}</span>`).join("") : '<p class="muted">Todavía no has seleccionado regalos.</p>'}
+        <h3>Regalos seleccionados por esta familia (${selected.length})</h3>
+        ${selected.length ? selected.map(g => `<span class="gift-selected-chip">${escapeHtml(g.nombre)} · ${escapeHtml(g.seleccionado_por || "Selección anterior sin nombre")}</span>`).join("") : '<p class="muted">Todavía no hay regalos seleccionados.</p>'}
+      </div>
+      <div class="gift-selector-person">
+        <label for="gift-selector-person">¿Quién está realizando la selección?</label>
+        <select id="gift-selector-person">
+          <option value="">Selecciona el nombre del integrante</option>
+          ${people.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(removeEmojis(p.nombre))}</option>`).join("")}
+        </select>
+        <p class="muted">La lista es compartida por toda la familia. El nombre solo identifica quién hizo la selección.</p>
       </div>
       <div class="gift-catalog-grid">
         ${gifts.map(g => {
@@ -216,6 +226,7 @@ async function loadGiftCatalog() {
     box.querySelectorAll("[data-carousel-dot]").forEach((dot,i) => dot.classList.toggle("active", i === state.index));
     warmImage(state.photos[(state.index + 1) % state.photos.length]);
   };
+  document.querySelector("#gift-selector-person")?.addEventListener("change", event => { selectedPersonId = event.target.value; });
   catalogGrid?.addEventListener("click", event => {
     const arrow = event.target.closest("[data-carousel-prev], [data-carousel-next], [data-carousel-dot]");
     if (arrow) {
@@ -228,7 +239,7 @@ async function loadGiftCatalog() {
       return;
     }
     const reserve = event.target.closest("[data-gift-id]");
-    if (reserve) { reserveGift(reserve.dataset.giftId, reserve); return; }
+    if (reserve) { reserveGift(reserve.dataset.giftId, reserve, selectedPersonId); return; }
     const cancel = event.target.closest("[data-cancel-gift-id]");
     if (cancel) cancelGiftReservation(cancel.dataset.cancelGiftId, cancel);
   });
@@ -281,14 +292,17 @@ function launchGiftCelebration() {
   window.setTimeout(() => layer.remove(), 1500);
 }
 
-async function reserveGift(giftId, button) {
+async function reserveGift(giftId, button, personId) {
   const giftName = button.closest(".gift-card")?.querySelector("h3")?.textContent || "este regalo";
-  if (!confirm("¿Quieres seleccionar este regalo para tu familia: " + giftName + "?")) return;
+  if (!personId) return alert("Primero selecciona quién está eligiendo el regalo.");
+  const personName = document.querySelector("#gift-selector-person option:checked")?.textContent || "el integrante";
+  if (!confirm("¿Quieres registrar " + giftName + " como seleccionado por " + personName + "?")) return;
   button.disabled = true;
   button.textContent = "Reservando…";
   const { data, error } = await supabase.rpc("reservar_regalo", {
     p_codigo: code,
-    p_regalo_id: giftId
+    p_regalo_id: giftId,
+    p_invitado_id: personId
   });
   if (error || !data?.success) {
     await loadGiftCatalog();
