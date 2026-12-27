@@ -1581,3 +1581,24 @@ body{
   .confirmation-deadline-note{padding:13px 14px;gap:10px}
   .confirmation-deadline-note p{font-size:.84rem}
 }
+
+
+/* Igualar el tamaño visual de los logos de Google Maps y Waze */
+.map-actions .map-logo,
+.map-actions .map-logo.google-logo,
+.map-actions .map-logo.waze-logo{
+  width:30px!important;
+  height:30px!important;
+  min-width:30px;
+  max-width:30px;
+  padding:0!important;
+  margin:0!important;
+  box-sizing:border-box;
+  object-fit:contain!important;
+  object-position:center;
+  display:block;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  filter:none!important;
+}
