@@ -745,7 +745,7 @@ function renderGuestRows() {
     const details = members.map(g => {
       const stateLabel = g.estado === "confirmado" ? "Confirmado" : g.estado === "no_asiste" ? "No asiste" : "Pendiente";
       return `<div class="family-member">
-        <span class="editable-name" data-edit-guest="${g.id}" title="Doble clic para editar nombre">${escapeHtml(removeEmojis(g.nombre))}</span>
+        <span class="family-member-name">${escapeHtml(removeEmojis(g.nombre))}</span>
         <span class="member-state">${stateLabel}</span>
         <div class="row-actions">
           <button class="small-btn icon-btn state-confirmado ${g.estado === "confirmado" ? "is-active" : ""}" title="Confirmar" aria-label="Confirmar" data-id="${g.id}" data-state="confirmado">✓</button>
@@ -790,7 +790,6 @@ function renderGuestRows() {
   document.querySelectorAll("[data-edit-phone]").forEach(button => button.addEventListener("click", () => editWhatsAppPhone(button.dataset.editPhone)));
   document.querySelectorAll("[data-whatsapp]").forEach(button => button.addEventListener("click", () => openWhatsApp(button.dataset.whatsapp)));
   document.querySelectorAll("[data-mark-sent]").forEach(button => button.addEventListener("click", () => markWhatsAppSent(button.dataset.markSent)));
-  document.querySelectorAll("[data-edit-guest]").forEach(name => name.addEventListener("dblclick", () => editGuestName(name)));
   document.querySelectorAll("[data-edit-invitation]").forEach(name => name.addEventListener("dblclick", () => editInvitationName(name)));
 }
 
