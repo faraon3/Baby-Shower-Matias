@@ -32,11 +32,11 @@ BEGIN
         'cantidad_total', g.cantidad_total,
         'reservados', COALESCE(r.reservados, 0),
         'disponibles', CASE
-          WHEN upper(trim(g.nombre)) IN ('ROPA DE 6 EN ADELANTE', 'LLUVIA DE SOBRES') THEN 0
+          WHEN ((upper(trim(g.nombre)) LIKE 'ROPA DE 6% ADELANTE') OR upper(trim(g.nombre)) = 'LLUVIA DE SOBRES') THEN 0
           ELSE GREATEST(g.cantidad_total - COALESCE(r.reservados, 0), 0)
         END,
         'reservado', CASE
-          WHEN upper(trim(g.nombre)) IN ('ROPA DE 6 EN ADELANTE', 'LLUVIA DE SOBRES') THEN false
+          WHEN ((upper(trim(g.nombre)) LIKE 'ROPA DE 6% ADELANTE') OR upper(trim(g.nombre)) = 'LLUVIA DE SOBRES') THEN false
           ELSE COALESCE(r.reservados, 0) >= g.cantidad_total AND g.cantidad_total > 0
         END,
         'seleccionado_por_mi', COALESCE(r.seleccionado_por_mi, false)
@@ -77,7 +77,7 @@ BEGIN
   END IF;
 
   SELECT nombre, cantidad_total,
-         upper(trim(nombre)) IN ('ROPA DE 6 EN ADELANTE', 'LLUVIA DE SOBRES')
+         ((upper(trim(nombre)) LIKE 'ROPA DE 6% ADELANTE') OR upper(trim(nombre)) = 'LLUVIA DE SOBRES')
   INTO v_nombre, v_cantidad, v_ilimitado
   FROM public.regalos
   WHERE id = p_regalo_id
