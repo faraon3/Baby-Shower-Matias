@@ -116,6 +116,7 @@ async function loadInvitation() {
             ${personas.map(p => `<div class="guest-response"><span class="guest-response-name">${escapeHtml(removeEmojis(p.nombre))}</span><div class="guest-choice-group" role="group" aria-label="Confirmación de ${escapeHtml(removeEmojis(p.nombre))}"><button type="button" class="guest-choice attend ${p.estado === "confirmado" ? "is-selected" : ""}" data-person-id="${escapeHtml(p.id)}" data-state="confirmado" ${deadlinePassed ? "disabled" : ""}>Sí, asistiré</button><button type="button" class="guest-choice decline ${p.estado === "no_asiste" ? "is-selected" : ""}" data-person-id="${escapeHtml(p.id)}" data-state="no_asiste" ${deadlinePassed ? "disabled" : ""}>No podré asistir</button></div></div>`).join("")}
           </div>
         </div>
+        ${deadlinePassed ? "" : '<div class="confirmation-deadline-note" role="note"><span aria-hidden="true">♡</span><div><strong>¡Tu respuesta es muy importante!</strong><p>Confírmanos si nos acompañas antes del <strong>5 de enero de 2027</strong>. ¡Gracias por ayudarnos a preparar este día tan especial!</p></div></div>'}
         <div class="actions invitation-actions">
           <a class="button secondary" href="#regalos">Ver lista de regalos</a>
         </div>
