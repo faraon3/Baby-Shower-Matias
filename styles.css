@@ -965,3 +965,22 @@ body {
 }
 @keyframes gift-message-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.gift-celebration-burst span,.gift-celebration-message{animation:none!important}}
+
+
+/* Invitación y personas: campos independientes, editables y compactos */
+.invitation-people-cell{min-width:150px;vertical-align:middle!important}
+.invitation-name-line,.people-name-list{display:grid;gap:3px;min-width:0}
+.invitation-name-line{padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid #e8eef0}
+.invitation-name-line>small,.people-name-list>small{
+  color:#8998a0;font-size:.55rem;font-weight:850;letter-spacing:.075em;line-height:1.1
+}
+.invitation-edit-name{display:block;color:#28566d;font-size:.77rem!important;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.person-edit-name{display:block;color:#536c79;font-size:.72rem!important;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.invitation-people-cell .editable-name{width:fit-content;max-width:100%;cursor:text;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:#b8cbd2;text-underline-offset:3px}
+.invitation-people-cell .editable-name:hover{color:#1b7890;text-decoration-style:solid}
+@media(max-width:760px){
+ .invitation-people-cell{min-width:145px}
+ .invitation-name-line{padding-bottom:5px;margin-bottom:5px}
+ .invitation-edit-name{font-size:.73rem!important}
+ .person-edit-name{font-size:.68rem!important}
+}
