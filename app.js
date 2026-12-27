@@ -459,7 +459,7 @@ async function loadAdmin() {
       </section>
       <div class="toolbar"><h3>Personas invitadas</h3><div class="admin-toolbar-actions"><button class="secondary" id="export-attendance" type="button">Descargar informe CSV</button><button class="primary" id="add-guest" type="button">＋ Agregar invitado</button><input id="search" type="search" placeholder="Buscar persona o familia…"></div></div>
       <div class="table-wrap">
-        <table><thead><tr><th>Invitación</th><th>Persona(s)</th><th>Integrantes</th><th>Asistencia</th><th>WhatsApp</th><th>Envío</th><th>Enlace</th><th>Gestionar</th></tr></thead><tbody id="guest-rows"></tbody></table>
+        <table><thead><tr><th>Nombre en la invitación</th><th>Integrantes</th><th>Asistencia</th><th>WhatsApp</th><th>Envío</th><th>Enlace</th><th>Gestionar</th></tr></thead><tbody id="guest-rows"></tbody></table>
       </div>
       <div class="toolbar"><h3>Regalos (${gifts.length})</h3><button class="primary" id="add-gift" type="button">＋ Agregar</button></div>
       <div class="table-wrap gift-admin-wrap" id="gifts-table"><table class="gift-admin-table"><thead><tr><th>Foto</th><th>Nombre <small>(doble clic para editar)</small></th><th>Total</th><th>Reserv.</th><th>Disp.</th><th>Acciones</th></tr></thead><tbody>${gifts.map(g => { const total = Number(g.cantidad_total || 0); const reserved = giftReservations.filter(r => r.regalo_id === g.id).length; const imgs = g.image_urls?.length ? g.image_urls : (g.image_url ? [g.image_url] : []); return `<tr><td>${imgs[0] ? '<img class="admin-gift-thumb" src="' + escapeHtml(imgs[0]) + '" alt="">' : "🧸"}</td><td><span class="gift-name-edit" data-inline-gift-name="${g.id}" title="Doble clic para cambiar el nombre">${escapeHtml(titleCaseName(removeEmojis(g.nombre)))}</span><small>${escapeHtml(g.categoria || "")}</small></td><td>${total || "—"}</td><td>${reserved}</td><td>${total ? Math.max(0,total-reserved) : "—"}</td><td><div class="gift-row-actions"><button class="small-btn secondary" data-gift-photos="${g.id}" type="button">Fotos ${imgs.length ? "(" + imgs.length + ")" : ""}</button><button class="small-btn secondary" data-edit-gift="${g.id}" type="button">Más</button><button class="small-btn danger" data-delete-gift="${g.id}" type="button" ${reserved ? "disabled title='Tiene reservas'" : ""}>×</button></div></td></tr>`; }).join("")}</tbody></table></div>
@@ -757,8 +757,7 @@ function renderGuestRows() {
       </div>`;
     }).join("");
     return `<tr class="family-summary">
-      <td class="invitation-name-cell"><span class="editable-name invitation-edit-name" data-edit-invitation="${inv.id || ""}" title="Doble clic para editar nombre de invitación">${escapeHtml(titleCaseName(removeEmojis(inv.nombre_invitacion || label)))}</span></td>
-      <td class="person-name-cell">${members.map(g => `<span class="editable-name person-edit-name" data-edit-guest="${g.id}" title="Doble clic para editar nombre de esta persona">${escapeHtml(titleCaseName(removeEmojis(g.nombre)))}</span>`).join("")}</td>
+      <td class="invitation-name-cell"><button type="button" class="invitation-edit-trigger" data-edit-invitation="${inv.id || ""}" title="Editar nombre que aparece en la invitación"><span>${escapeHtml(titleCaseName(removeEmojis(inv.nombre_invitacion || label)))}</span><span class="edit-pencil" aria-hidden="true">✎</span></button></td>
       <td>${members.length}</td>
       <td><span class="status ${statusClass}">${status}</span><small class="group-count">${confirmed} confirmados · ${pending} pendientes · ${absent} no asisten</small></td>
       <td><button class="small-btn secondary" type="button" data-edit-phone="${inv.id || ""}">${inv.telefono_whatsapp ? escapeHtml(inv.telefono_whatsapp) : "＋ Añadir número"}</button></td>
@@ -775,7 +774,7 @@ function renderGuestRows() {
         <button class="small-btn danger invitation-delete-btn" type="button" data-delete-invitation="${escapeHtml(inv.id || "")}" title="Eliminar toda esta invitación">Eliminar</button>
       </div></td>
     </tr>
-    ${members.length > 1 ? `<tr class="family-details" data-group-details="${escapeHtml(key)}" hidden><td colspan="8"><div class="family-details-inner"><strong>Integrantes de ${escapeHtml(removeEmojis(label))}</strong>${details}</div></td></tr>` : ""}`;
+    ${members.length > 1 ? `<tr class="family-details" data-group-details="${escapeHtml(key)}" hidden><td colspan="7"><div class="family-details-inner"><strong>Integrantes de ${escapeHtml(removeEmojis(label))}</strong>${details}</div></td></tr>` : ""}`;
   }).join("");
 
   document.querySelectorAll("[data-id][data-state]").forEach(button =>
@@ -795,7 +794,7 @@ function renderGuestRows() {
   document.querySelectorAll("[data-edit-phone]").forEach(button => button.addEventListener("click", () => editWhatsAppPhone(button.dataset.editPhone)));
   document.querySelectorAll("[data-whatsapp]").forEach(button => button.addEventListener("click", () => openWhatsApp(button.dataset.whatsapp)));
   document.querySelectorAll("[data-mark-sent]").forEach(button => button.addEventListener("click", () => markWhatsAppSent(button.dataset.markSent)));
-  document.querySelectorAll("[data-edit-invitation]").forEach(name => name.addEventListener("dblclick", () => editInvitationName(name)));
+  document.querySelectorAll("[data-edit-invitation]").forEach(button => button.addEventListener("click", () => editInvitationName(button)));
 }
 
 function invitationUrl(invitation) {
