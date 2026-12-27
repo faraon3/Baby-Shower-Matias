@@ -1464,3 +1464,18 @@ body {
     padding:11px 9px!important;
   }
 }
+
+
+/* Respuesta RSVP: microanimación visible al seleccionar cada opción */
+.guest-choice{will-change:transform,box-shadow}
+.guest-choice.is-selected{animation:rsvp-choice-select .48s cubic-bezier(.2,.8,.2,1),rsvp-choice-glow 1.15s ease-out}
+.guest-choice:active{transform:scale(.96)}
+.guest-choice:before{transition:transform .25s ease}
+.guest-choice.is-selected:before{transform:scale(1.18)}
+@keyframes rsvp-choice-glow{
+  0%{box-shadow:0 0 0 0 rgba(65,139,158,.34),0 7px 16px rgba(50,85,105,.08)}
+  65%{box-shadow:0 0 0 7px rgba(65,139,158,0),0 10px 24px rgba(50,85,105,.13)}
+  100%{box-shadow:0 8px 20px rgba(27,99,117,.12)}
+}
+.gift-access-closed-page{text-align:center;display:grid;justify-items:center;gap:12px;padding:28px}
+.gift-access-closed-page .bear-mark{font-size:2.6rem}
