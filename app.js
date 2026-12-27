@@ -66,7 +66,7 @@ async function loadInvitation() {
           <div class="bear-mark" aria-hidden="true">🧸</div>
           <h1>Baby Shower</h1>
           <div class="subtitle">Celebramos la llegada de</div>
-          <h1>Matías</h1>
+          <h1>Matias</h1>
           <p class="muted">Esta invitación es personal. Ingresa mediante el enlace que recibiste.</p>
         </div>
       </section>`;
@@ -92,15 +92,15 @@ async function loadInvitation() {
         <div class="bear-mark" aria-hidden="true">🧸</div>
         <p class="script-line">Con mucha ilusión te invitamos a celebrar…</p>
         <h1>La llegada de</h1>
-        <h1 class="baby-name">${escapeHtml(evento.bebe || "Matías")}</h1>
+        <h1 class="baby-name">${escapeHtml(evento.bebe || "Matias")}</h1>
         <div class="hero-flourish">♡ · ✦ · ♡</div>
       </div>
       <div class="invite-body">
         <p class="welcome">Hola ${escapeHtml(greetingName)},</p>
-        <p class="invitation-message">Hay momentos que se esperan con el corazón lleno de amor. Muy pronto llegará nuestro pequeño Matías y queremos compartir contigo la alegría de esta nueva aventura. Tu compañía hará que este día sea aún más especial. Nos encantará abrazarte y celebrar juntos su llegada.</p>
+        <p class="invitation-message">Hay momentos que se esperan con el corazón lleno de amor. Muy pronto llegará nuestro pequeño Matias y queremos compartir contigo la alegría de esta nueva aventura. Tu compañía hará que este día sea aún más especial. Nos encantará abrazarte y celebrar juntos su llegada.</p>
         <div class="cover-diaper-note" role="note" aria-label="Información importante">
           <span class="cover-note-icon" aria-hidden="true">♡</span>
-          <div><strong>IMPORTANTE</strong><p>Para celebrar con Matías, el cover será en pañales. 🧸💙</p></div>
+          <div><strong>IMPORTANTE</strong><p>Para celebrar con Matias, el cover será en pañales. 🧸💙</p></div>
         </div>
         <div class="event-grid">
           <div class="info"><small>✧ CUÁNDO</small><strong>${escapeHtml(prettyDate(evento.fecha || "2027-01-16"))}</strong><span>3:00 p. m.</span></div>
@@ -121,10 +121,10 @@ async function loadInvitation() {
         <div class="actions invitation-actions">
           ${allDeclined ? "" : '<a class="button secondary" href="#regalos">Ver lista de regalos</a>'}
         </div>
-        ${allDeclined ? '<div class="notice gift-access-closed">Como ningún integrante asistirá al evento, el acceso a la lista de regalos está deshabilitado. Si deseas enviar un regalo, puedes comunicarte directamente con la familia de Matías. 💙</div>' : ""}
+        ${allDeclined ? '<div class="notice gift-access-closed">Como ningún integrante asistirá al evento, el acceso a la lista de regalos está deshabilitado. Si deseas enviar un regalo, puedes comunicarte directamente con la familia de Matias. 💙</div>' : ""}
         ${deadlinePassed ? '<div class="notice">El plazo de confirmación terminó el 5 de enero. ¡Gracias por tu cariño y por ser parte de esta dulce espera!</div>' : ""}
         <div id="feedback" aria-live="polite"></div>
-        <p class="closing-note">Con todo nuestro cariño,<br><strong>La familia de Matías</strong> ♡</p>
+        <p class="closing-note">Con todo nuestro cariño,<br><strong>La familia de Matias</strong> ♡</p>
       </div>
     </section>`;
   if (!deadlinePassed) startDeadlineCountdown();
@@ -151,7 +151,7 @@ async function loadGiftCatalog() {
         <p class="section-kicker">BABY SHOWER DE MATÍAS</p>
         <h2>Lista de regalos</h2>
         <p class="muted">Puedes elegir varios productos diferentes. Las cantidades se actualizan automáticamente cuando alguien reserva.</p>
-        <div class="gift-note"><span class="gift-note-heart" aria-hidden="true">♡</span><p>Si deseas regalarle algo diferente a Matías, puedes traerlo con mucho cariño. ¡Lo más bonito es compartir este día contigo! 💙</p></div>
+        <div class="gift-note"><span class="gift-note-heart" aria-hidden="true">♡</span><p>Si deseas regalarle algo diferente a Matias, puedes traerlo con mucho cariño. ¡Lo más bonito es compartir este día contigo! 💙</p></div>
         <a class="button secondary" href="./?codigo=${encodeURIComponent(code)}">Volver a mi invitación</a>
       </div>
       <div class="gift-my-selections">
@@ -429,7 +429,7 @@ async function loadAdmin() {
   window.__matiasAdmin = { invitations, guests, gifts };
   app.innerHTML = `
     <section class="panel-card" style="width:min(100%,900px)">
-      <div class="toolbar"><div><h2>Panel de Matías</h2><div class="muted">Sesión: ${escapeHtml(user.email)}</div></div><button class="secondary" id="logout">Cerrar sesión</button></div>
+      <div class="toolbar"><div><h2>Panel de Matias</h2><div class="muted">Sesión: ${escapeHtml(user.email)}</div></div><button class="secondary" id="logout">Cerrar sesión</button></div>
       <div class="stats">
         <button class="stat" type="button" data-filter="confirmado"><strong>${Number(s.confirmados || 0)}</strong><span>Confirmados</span></button>
         <button class="stat" type="button" data-filter="pendiente"><strong>${Number(s.pendientes || 0)}</strong><span>Pendientes</span></button>
@@ -835,12 +835,12 @@ function openWhatsApp(invitationId) {
   const link = invitationUrl(invitation);
   const name = removeEmojis(invitation.nombre_invitacion || "familia") || "familia";
   const message = "Hola, " + name + ".\n\n" +
-    "Muy pronto llegará el pequeño Matías y queremos celebrarlo contigo.\n\n" +
+    "Muy pronto llegará el pequeño Matias y queremos celebrarlo contigo.\n\n" +
     "Te compartimos tu invitación personalizada. Entra al enlace para ver quiénes están invitados y confirmar quiénes nos acompañarán.\n\n" +
     "Tu invitación:\n" + link + "\n\n" +
     "Confirma antes del 5 de enero de 2027.\n\n" +
     "Te esperamos.\n\n" +
-    "Con cariño,\nLa familia de Matías";
+    "Con cariño,\nLa familia de Matias";
   const url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
   window.open(url, "_blank", "noopener,noreferrer");
 }
