@@ -79,7 +79,6 @@ async function loadInvitation() {
   const evento = data.evento || {};
   const personas = Array.isArray(data.personas) ? data.personas : [];
   const allConfirmed = personas.length > 0 && personas.every(p => p.estado === "confirmado");
-  const allDeclined = personas.length > 0 && personas.every(p => p.estado === "no_asiste");
   const bogotaDate = new Intl.DateTimeFormat("en-CA", { timeZone:"America/Bogota", year:"numeric", month:"2-digit", day:"2-digit" }).format(new Date());
   const deadlinePassed = bogotaDate > "2027-01-05";
   const greetingName = inv.nombre_invitacion || inv.nombre || "familia";
@@ -119,9 +118,8 @@ async function loadInvitation() {
           <div id="deadline-countdown" class="countdown-value"></div>
         </div>
         <div class="actions invitation-actions">
-          ${allDeclined ? "" : '<a class="button secondary" href="#regalos">Ver lista de regalos</a>'}
+          <a class="button secondary" href="#regalos">Ver lista de regalos</a>
         </div>
-        ${allDeclined ? '<div class="notice gift-access-closed">Como ningún integrante asistirá al evento, el acceso a la lista de regalos está deshabilitado. Si deseas enviar un regalo, puedes comunicarte directamente con la familia de Matias. 💙</div>' : ""}
         ${deadlinePassed ? '<div class="notice">El plazo de confirmación terminó el 5 de enero. ¡Gracias por tu cariño y por ser parte de esta dulce espera!</div>' : ""}
         <div id="feedback" aria-live="polite"></div>
         <p class="closing-note">Con todo nuestro cariño,<br><strong>La familia de Matias</strong> ♡</p>
@@ -141,18 +139,6 @@ async function loadGiftCatalog() {
   const { data, error } = await supabase.rpc("consultar_catalogo_regalos", { p_codigo: code });
   if (error || !data?.success) {
     const message = data?.mensaje || error?.message || "";
-    const normalized = String(message).toLowerCase();
-    const noAsisten = normalized.includes("ningún integrante") || normalized.includes("ningun integrante") || normalized.includes("acceso a la lista de regalos está deshabilitado");
-    if (noAsisten) {
-      app.innerHTML = `
-        <section class="panel-card gift-access-closed-page">
-          <div class="bear-mark" aria-hidden="true">🧸</div>
-          <h2>Gracias por avisarnos</h2>
-          <p>Como ningún integrante de esta invitación asistirá al evento, el acceso a la lista de regalos está deshabilitado.</p>
-          <a class="button secondary" href="./?codigo=${encodeURIComponent(code)}">Volver a mi invitación</a>
-        </section>`;
-      return;
-    }
     return setError(message || "No fue posible cargar la lista de regalos. Intenta nuevamente.");
   }
   const gifts = Array.isArray(data.regalos) ? data.regalos : [];
