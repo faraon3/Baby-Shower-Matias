@@ -148,14 +148,14 @@ async function loadGiftCatalog() {
       <div class="gift-catalog-heading">
         <div class="bear-mark" aria-hidden="true">🧸</div>
         <p class="section-kicker">BABY SHOWER DE MATÍAS</p>
-        <h2>Lista de regalos</h2>
-        <p class="muted">Puedes elegir varios productos diferentes. Las cantidades se actualizan automáticamente cuando alguien reserva.</p>
+        <h2>Detalles para Matias</h2>
+        <p class="muted">Preparamos algunas ideas con mucho cariño. Si deseas, puedes elegir el detalle que te gustaría regalarle a Matias.</p>
         <div class="gift-note"><span class="gift-note-heart" aria-hidden="true">♡</span><p>Si deseas regalarle algo diferente a Matias, puedes traerlo con mucho cariño. ¡Lo más bonito es compartir este día contigo! 💙</p></div>
         <a class="button secondary" href="./?codigo=${encodeURIComponent(code)}">Volver a mi invitación</a>
       </div>
       <div class="gift-my-selections">
-        <h3>Productos seleccionados (${selected.length})</h3>
-        ${selected.length ? selected.map(g => `<span class="gift-selected-chip">${escapeHtml(g.nombre)}</span>`).join("") : '<p class="muted">Todavía no hay regalos seleccionados.</p>'}
+        <h3>Tu detalle para Matias</h3>
+        ${selected.length ? selected.map(g => `<span class="gift-selected-chip">${escapeHtml(g.nombre)}</span>`).join("") : '<p class="muted">Aún no has elegido un detalle. Puedes escoger el que más te guste.</p>'}
       </div>
       <div class="gift-catalog-grid">
         ${gifts.map(g => {
@@ -167,7 +167,7 @@ async function loadGiftCatalog() {
           const unlimited = (giftKey.startsWith("ROPA DE 6") && giftKey.includes("ADELANTE")) || giftKey === "LLUVIA DE SOBRES";
           const defined = unlimited || total > 0;
           const soldOut = !unlimited && defined && available <= 0;
-          const status = mine ? "Producto seleccionado" : unlimited ? "Disponible" : !defined ? "Cantidad por definir" : soldOut ? "Agotado" : available + " disponible(s)";
+          const status = mine ? "Tu elección" : soldOut ? "Esta idea ya fue elegida" : "";
           const disabled = !defined || soldOut || mine;
           return `
           <article class="gift-card ${soldOut ? "is-reserved" : ""}">
@@ -181,8 +181,8 @@ async function loadGiftCatalog() {
               <h3>${escapeHtml(g.nombre)}</h3>
               <p class="gift-reference-note">Imagen de referencia. Puedes elegir una opción similar a tu gusto</p>
               ${g.descripcion ? `<p>${escapeHtml(g.descripcion)}</p>` : ""}
-               ${unlimited ? "" : '<p class="muted gift-quantity">Disponibles: <strong>' + (defined ? available + " de " + total : "por definir") + '</strong>' + (defined ? " · Reservados: " + reserved : "") + '</p>'}
-              ${mine ? '<button class="secondary gift-select-button gift-cancel-button" type="button" data-cancel-gift-id="' + escapeHtml(g.id) + '">Cambiar / quitar selección</button>' : '<button class="primary gift-select-button" type="button" data-gift-id="' + escapeHtml(g.id) + '" ' + (disabled ? "disabled" : "") + '>' + (soldOut ? "Agotado" : !defined ? "No disponible" : "Seleccionar regalo") + '</button>'}
+               
+              ${mine ? '<button class="secondary gift-select-button gift-cancel-button" type="button" data-cancel-gift-id="' + escapeHtml(g.id) + '">Cambiar mi elección</button>' : '<button class="primary gift-select-button" type="button" data-gift-id="' + escapeHtml(g.id) + '" ' + (disabled ? "disabled" : "") + '>' + (soldOut ? "Esta idea ya fue elegida" : !defined ? "Próximamente" : "Elegir este detalle") + '</button>'}
             </div>
           </article>`;
         }).join("")}
