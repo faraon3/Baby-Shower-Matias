@@ -92,7 +92,7 @@ async function loadInvitation() {
         <div class="bear-mark" aria-hidden="true">🧸</div>
         <p class="script-line">Con mucha ilusión te invitamos a celebrar…</p>
         <h1>La llegada de</h1>
-        <h1 class="baby-name">${escapeHtml(String(evento.nombre_bebe || "Matias").replace(/í/gi, "i"))}</h1>
+        <h1 class="baby-name">Matias Soto Herrera</h1>
         <div class="hero-flourish">♡ · ✦ · ♡</div>
       </div>
       <div class="invite-body">
