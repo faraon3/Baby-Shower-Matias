@@ -1005,3 +1005,34 @@ body {
  #guest-rows .person-name-cell{width:16%;min-width:125px}
  #guest-rows .invitation-edit-name,#guest-rows .person-edit-name{font-size:.69rem!important}
 }
+
+
+/* Rendimiento móvil: renderizado por tarjeta y gestos de carrusel ligeros */
+.gift-card{
+  content-visibility:auto;
+  contain-intrinsic-size: auto 470px;
+}
+.gift-image-wrap{
+  touch-action:pan-y;
+  contain:layout paint;
+}
+.gift-carousel-image{
+  backface-visibility:hidden;
+  transform:translateZ(0);
+}
+.gift-carousel-arrow,.gift-carousel-dots button{
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.gift-carousel-arrow{
+  transition:background-color .16s ease,opacity .16s ease;
+}
+.gift-carousel-arrow:active{
+  background:#e8f2f6;
+}
+.gift-card img{
+  image-rendering:auto;
+}
+@media(prefers-reduced-motion:reduce){
+  .gift-carousel-arrow{transition:none}
+}
