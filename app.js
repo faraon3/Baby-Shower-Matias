@@ -355,7 +355,7 @@ async function saveInvitationResponses() {
     celebration.appendChild(piece);
   });
   document.body.appendChild(celebration);
-  window.setTimeout(() => { celebration.remove(); loadInvitation(); }, 2100);
+  window.setTimeout(() => { celebration.remove(); }, 2100);
 }
 
 function renderLogin() {
