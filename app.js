@@ -834,7 +834,8 @@ async function editWhatsAppPhone(invitationId) {
   if (phone && (digits.length < 10 || digits.length > 15)) return alert("El número parece incompleto. Revisa el indicativo y los dígitos.");
   const { error } = await supabase.from("invitaciones").update({ telefono_whatsapp: phone || null }).eq("id", invitationId);
   if (error) return alert("No se pudo guardar el teléfono: " + error.message);
-  await loadAdmin();
+  invitation.telefono_whatsapp = phone || null;
+  renderGuestRows();
 }
 
 function openWhatsApp(invitationId) {
@@ -859,9 +860,12 @@ async function markWhatsAppSent(invitationId) {
   if (!invitation) return;
   if (!invitation.telefono_whatsapp) return alert("Registra primero el número de WhatsApp.");
   if (!confirm("¿Confirmas que ya enviaste la invitación a " + (invitation.nombre_invitacion || "este invitado") + "?")) return;
-  const { error } = await supabase.from("invitaciones").update({ estado_envio: "enviado", fecha_envio: new Date().toISOString() }).eq("id", invitationId);
+  const fechaEnvio = new Date().toISOString();
+  const { error } = await supabase.from("invitaciones").update({ estado_envio: "enviado", fecha_envio: fechaEnvio }).eq("id", invitationId);
   if (error) return alert("No se pudo actualizar el estado de envío: " + error.message);
-  await loadAdmin();
+  invitation.estado_envio = "enviado";
+  invitation.fecha_envio = fechaEnvio;
+  renderGuestRows();
 }
 async function editGuestName(element) {
   const id = element.dataset.editGuest;
@@ -872,7 +876,9 @@ async function editGuestName(element) {
   if (!cleanName || cleanName === current) return;
   const { error } = await supabase.from("invitados").update({ nombre: cleanName }).eq("id", id);
   if (error) return alert("No se pudo guardar el nombre: " + error.message);
-  await loadAdmin();
+  const guest = window.__matiasAdmin.guests.find(item => String(item.id) === String(id));
+  if (guest) guest.nombre = cleanName;
+  renderGuestRows();
 }
 
 async function editInvitationName(element) {
@@ -929,7 +935,9 @@ async function updateInvitationName(id, name) {
     if (!result || result.success !== true) {
       return alert(result?.message || "Supabase respondió, pero no confirmó el cambio.");
     }
-    await loadAdmin();
+    const invitation = window.__matiasAdmin.invitations.find(item => String(item.id) === String(id));
+    if (invitation) invitation.nombre_invitacion = cleanName;
+    renderGuestRows();
   } catch (error) {
     alert("No se pudo guardar el nombre: " + (error?.message || String(error)));
   }
