@@ -938,3 +938,30 @@ body {
   font-size:.7rem!important;font-style:normal;font-weight:650;line-height:1.35;
 }
 .gift-reference-note::first-letter{color:#315f78}
+
+
+/* Selección de regalos: microcelebración delicada en la paleta del evento */
+.gift-celebration-message{
+  position:relative;display:grid;justify-items:center;gap:6px;
+  margin:16px auto;padding:17px 20px;max-width:520px;text-align:center;
+  color:#28566c;background:linear-gradient(135deg,#f0f7fa,#fff9ed);
+  border:1px solid #d9e8ec;border-radius:18px;
+  box-shadow:0 9px 24px rgba(43,91,115,.09);
+  animation:gift-message-in .48s cubic-bezier(.2,.8,.2,1) both;
+}
+.gift-celebration-message>span:first-child{color:#b58c9b;font-size:1.15rem;letter-spacing:5px}
+.gift-celebration-message strong{font-family:Georgia,serif;font-size:1.15rem;color:#244f68}
+.gift-celebration-message>span:last-child{font-size:.88rem;color:#607988}
+.gift-celebration-burst{position:fixed;inset:0;z-index:10001;pointer-events:none;overflow:hidden}
+.gift-celebration-burst span{
+  position:absolute;left:50%;top:48%;font-size:clamp(19px,4vw,31px);
+  opacity:0;filter:drop-shadow(0 3px 5px rgba(54,91,111,.14));
+  animation:gift-burst .95s cubic-bezier(.15,.7,.25,1) var(--delay) forwards;
+}
+@keyframes gift-burst{
+  0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.25)}
+  18%{opacity:1}
+  100%{opacity:0;transform:translate(calc(-50% + cos(var(--angle))*125px),calc(-50% + sin(var(--angle))*125px)) rotate(28deg) scale(1.1)}
+}
+@keyframes gift-message-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.gift-celebration-burst span,.gift-celebration-message{animation:none!important}}
