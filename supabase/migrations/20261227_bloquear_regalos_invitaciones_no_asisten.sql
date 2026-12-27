@@ -29,7 +29,7 @@ BEGIN
 
   IF NOT EXISTS (
     SELECT 1 FROM public.invitados
-    WHERE invitacion_id = v_invitacion_id AND estado <> 'no_asiste'
+    WHERE invitacion_id = v_invitacion_id AND estado IS DISTINCT FROM 'no_asiste'
   ) THEN
     RETURN jsonb_build_object(
       'success', false,
@@ -112,7 +112,7 @@ BEGIN
 
   IF NOT EXISTS (
     SELECT 1 FROM public.invitados
-    WHERE invitacion_id = v_invitacion_id AND estado <> 'no_asiste'
+    WHERE invitacion_id = v_invitacion_id AND estado IS DISTINCT FROM 'no_asiste'
   ) THEN
     RETURN jsonb_build_object('success', false, 'mensaje', 'El acceso a la lista de regalos está deshabilitado porque ningún integrante asistirá al evento.');
   END IF;
