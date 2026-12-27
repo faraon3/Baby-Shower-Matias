@@ -1479,3 +1479,38 @@ body {
 }
 .gift-access-closed-page{text-align:center;display:grid;justify-items:center;gap:12px;padding:28px}
 .gift-access-closed-page .bear-mark{font-size:2.6rem}
+
+
+/* Evitar desplazamiento horizontal de toda la página en escritorio */
+html,body{
+  width:100%;
+  max-width:100%;
+  overflow-x:hidden;
+}
+body{
+  min-width:0;
+}
+.shell{
+  width:min(100% - 32px, 1280px);
+  max-width:100%;
+  min-width:0;
+}
+.main-content{
+  width:100%;
+  min-width:0;
+}
+.panel-card{
+  min-width:0;
+  max-width:100%;
+}
+.panel-card:has(#guest-rows){
+  box-sizing:border-box;
+}
+.panel-card .table-wrap:has(#guest-rows){
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  overflow-x:auto!important;
+  overscroll-behavior-x:contain;
+}
