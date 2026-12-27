@@ -167,7 +167,7 @@ async function loadGiftCatalog() {
           const unlimited = (giftKey.startsWith("ROPA DE 6") && giftKey.includes("ADELANTE")) || giftKey === "LLUVIA DE SOBRES";
           const defined = unlimited || total > 0;
           const soldOut = !unlimited && defined && available <= 0;
-          const status = mine ? "Tu elección" : soldOut ? "Esta idea ya fue elegida" : "";
+          const status = mine ? "Tu elección" : soldOut ? "Este detalle ya tiene quien lo regale" : "";
           const disabled = !defined || soldOut || mine;
           return `
           <article class="gift-card ${soldOut ? "is-reserved" : ""}">
@@ -175,11 +175,11 @@ async function loadGiftCatalog() {
               ${(() => { const photos = Array.isArray(g.image_urls) && g.image_urls.length ? g.image_urls : (g.image_url ? [g.image_url] : []); return photos.length ? `
                 <img class="gift-carousel-image" src="${escapeHtml(photos[0])}" alt="${escapeHtml(g.nombre)}" loading="lazy" decoding="async" fetchpriority="low">
                 ${photos.length > 1 ? `<button class="gift-carousel-arrow prev" type="button" data-carousel-prev aria-label="Imagen anterior">‹</button><button class="gift-carousel-arrow next" type="button" data-carousel-next aria-label="Imagen siguiente">›</button><div class="gift-carousel-count">1 / ${photos.length}</div><div class="gift-carousel-dots">${photos.map((_,i) => `<button type="button" data-carousel-dot="${i}" class="${i===0?"active":""}" aria-label="Ver imagen ${i+1}"></button>`).join("")}</div>` : ""}` : '<div class="gift-image-placeholder" aria-hidden="true">🧸</div>'; })()}
-              <span class="gift-status ${soldOut || mine ? "reserved" : "available"}">${status}</span>
+              ${status ? `<span class="gift-status ${soldOut || mine ? "reserved" : "available"}">${status}</span>` : ""}
             </div>
             <div class="gift-card-body">
               <h3>${escapeHtml(g.nombre)}</h3>
-              <p class="gift-reference-note">Imagen de referencia. Puedes elegir una opción similar a tu gusto</p>
+              <p class="gift-reference-note">Imagen de inspiración. Puedes regalar algo parecido si lo prefieres.</p>
               ${g.descripcion ? `<p>${escapeHtml(g.descripcion)}</p>` : ""}
                
               ${mine ? '<button class="secondary gift-select-button gift-cancel-button" type="button" data-cancel-gift-id="' + escapeHtml(g.id) + '">Cambiar mi elección</button>' : '<button class="primary gift-select-button" type="button" data-gift-id="' + escapeHtml(g.id) + '" ' + (disabled ? "disabled" : "") + '>' + (soldOut ? "Esta idea ya fue elegida" : !defined ? "Próximamente" : "Elegir este detalle") + '</button>'}
@@ -284,9 +284,9 @@ function launchGiftCelebration() {
 
 async function reserveGift(giftId, button) {
   const giftName = button.closest(".gift-card")?.querySelector("h3")?.textContent || "este regalo";
-  if (!confirm("¿Quieres seleccionar " + giftName + " para esta invitación?")) return;
+  if (!confirm("¿Te gustaría regalar " + giftName + " a Matias?")) return;
   button.disabled = true;
-  button.textContent = "Reservando…";
+  button.textContent = "Guardando tu elección…";
   const { data, error } = await supabase.rpc("reservar_regalo", {
     p_codigo: code,
     p_regalo_id: giftId
@@ -299,7 +299,7 @@ async function reserveGift(giftId, button) {
   }
   await loadGiftCatalog();
   const feedback = document.querySelector("#gift-feedback");
-  if (feedback) feedback.innerHTML = '<div class="gift-celebration-message"><span aria-hidden="true">♡ ✦ 🧸 ✦ ♡</span><strong>¡Qué bonito detalle!</strong><span>' + escapeHtml(data.regalo || "El regalo") + ' quedó seleccionado para esta invitación.</span></div>';
+  if (feedback) feedback.innerHTML = '<div class="gift-celebration-message"><span aria-hidden="true">♡ ✦ 🧸 ✦ ♡</span><strong>¡Qué bonito detalle!</strong><span>' + escapeHtml(data.regalo || "Tu detalle") + ' será parte de esta dulce celebración.</span></div>';
   launchGiftCelebration();
 }
 
