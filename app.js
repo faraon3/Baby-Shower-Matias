@@ -155,7 +155,7 @@ async function loadGiftCatalog() {
         <a class="button secondary" href="./?codigo=${encodeURIComponent(code)}">Volver a mi invitación</a>
       </div>
       <div class="gift-my-selections">
-        <h3>Regalos seleccionados por esta familia (${selected.length})</h3>
+        <h3>Productos seleccionados (${selected.length})</h3>
         ${selected.length ? selected.map(g => `<span class="gift-selected-chip">${escapeHtml(g.nombre)}</span>`).join("") : '<p class="muted">Todavía no hay regalos seleccionados.</p>'}
       </div>
       <div class="gift-catalog-grid">
@@ -168,7 +168,7 @@ async function loadGiftCatalog() {
           const unlimited = (giftKey.startsWith("ROPA DE 6") && giftKey.includes("ADELANTE")) || giftKey === "LLUVIA DE SOBRES";
           const defined = unlimited || total > 0;
           const soldOut = !unlimited && defined && available <= 0;
-          const status = mine ? "Seleccionado por tu familia" : unlimited ? "Disponible" : !defined ? "Cantidad por definir" : soldOut ? "Agotado" : available + " disponible(s)";
+          const status = mine ? "Producto seleccionado" : unlimited ? "Disponible" : !defined ? "Cantidad por definir" : soldOut ? "Agotado" : available + " disponible(s)";
           const disabled = !defined || soldOut || mine;
           return `
           <article class="gift-card ${soldOut ? "is-reserved" : ""}">
@@ -177,7 +177,6 @@ async function loadGiftCatalog() {
                 <img class="gift-carousel-image" src="${escapeHtml(photos[0])}" alt="${escapeHtml(g.nombre)}" loading="lazy" decoding="async" fetchpriority="low">
                 ${photos.length > 1 ? `<button class="gift-carousel-arrow prev" type="button" data-carousel-prev aria-label="Imagen anterior">‹</button><button class="gift-carousel-arrow next" type="button" data-carousel-next aria-label="Imagen siguiente">›</button><div class="gift-carousel-count">1 / ${photos.length}</div><div class="gift-carousel-dots">${photos.map((_,i) => `<button type="button" data-carousel-dot="${i}" class="${i===0?"active":""}" aria-label="Ver imagen ${i+1}"></button>`).join("")}</div>` : ""}` : '<div class="gift-image-placeholder" aria-hidden="true">🧸</div>'; })()}
               <span class="gift-status ${soldOut || mine ? "reserved" : "available"}">${status}</span>
-              ${g.seleccionado_por ? `<small class="gift-selected-by">Ya seleccionado por: ${escapeHtml(g.seleccionado_por)}</small>` : ""}
             </div>
             <div class="gift-card-body">
               <h3>${escapeHtml(g.nombre)}</h3>
