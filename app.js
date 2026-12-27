@@ -762,14 +762,16 @@ function renderGuestRows() {
       <td><button class="small-btn secondary" type="button" data-edit-phone="${inv.id || ""}">${inv.telefono_whatsapp ? escapeHtml(inv.telefono_whatsapp) : "＋ Añadir número"}</button></td>
       <td><span class="status ${inv.estado_envio === "enviado" ? "confirmado" : "pendiente"}">${inv.estado_envio === "enviado" ? "Enviado" : "Pendiente"}</span><div class="row-actions"><button class="small-btn secondary" type="button" data-whatsapp="${escapeHtml(inv.id || "")}" ${inv.codigo && inv.telefono_whatsapp ? "" : "disabled"}>WhatsApp</button>${inv.estado_envio === "enviado" ? "" : `<button class="small-btn secondary" type="button" data-mark-sent="${escapeHtml(inv.id || "")}" ${inv.telefono_whatsapp ? "" : "disabled"}>Marcar</button>`}</div></td>
       <td><button class="small-btn secondary icon-btn" title="Copiar enlace" aria-label="Copiar enlace" data-copy-invite="${codeAttr}" ${inv.codigo ? "" : "disabled"}>🔗</button></td>
-      <td>${members.length > 1
-        ? `<button class="small-btn secondary manage-btn" type="button" data-toggle-group="${escapeHtml(key)}">Gestionar ▾</button>`
-        : `<div class="row-actions individual-actions">
-            <button class="small-btn icon-btn state-confirmado ${members[0]?.estado === "confirmado" ? "is-active" : ""}" title="Confirmar" aria-label="Confirmar" data-id="${members[0]?.id}" data-state="confirmado">✓</button>
-            <button class="small-btn icon-btn state-no-asiste ${members[0]?.estado === "no_asiste" ? "is-active" : ""}" title="No asiste" aria-label="No asiste" data-id="${members[0]?.id}" data-state="no_asiste">×</button>
-            <button class="small-btn icon-btn state-pendiente ${members[0]?.estado === "pendiente" ? "is-active" : ""}" title="Pendiente" aria-label="Pendiente" data-id="${members[0]?.id}" data-state="pendiente">◷</button>
-          </div>`}
-      </td>
+      <td><div class="invitation-manage-actions">
+        ${members.length > 1
+          ? `<button class="small-btn secondary manage-btn" type="button" data-toggle-group="${escapeHtml(key)}">Gestionar ▾</button>`
+          : `<div class="row-actions individual-actions">
+              <button class="small-btn icon-btn state-confirmado ${members[0]?.estado === "confirmado" ? "is-active" : ""}" title="Confirmar" aria-label="Confirmar" data-id="${members[0]?.id}" data-state="confirmado">✓</button>
+              <button class="small-btn icon-btn state-no-asiste ${members[0]?.estado === "no_asiste" ? "is-active" : ""}" title="No asiste" aria-label="No asiste" data-id="${members[0]?.id}" data-state="no_asiste">×</button>
+              <button class="small-btn icon-btn state-pendiente ${members[0]?.estado === "pendiente" ? "is-active" : ""}" title="Pendiente" aria-label="Pendiente" data-id="${members[0]?.id}" data-state="pendiente">◷</button>
+            </div>`}
+        <button class="small-btn danger invitation-delete-btn" type="button" data-delete-invitation="${escapeHtml(inv.id || "")}" title="Eliminar toda esta invitación">Eliminar</button>
+      </div></td>
     </tr>
     ${members.length > 1 ? `<tr class="family-details" data-group-details="${escapeHtml(key)}" hidden><td colspan="8"><div class="family-details-inner"><strong>Integrantes de ${escapeHtml(removeEmojis(label))}</strong>${details}</div></td></tr>` : ""}`;
   }).join("");
@@ -781,6 +783,7 @@ function renderGuestRows() {
     try { await navigator.clipboard.writeText(url); button.textContent = "¡Copiado!"; }
     catch { prompt("Copia este enlace:", url); }
   }));
+  document.querySelectorAll("[data-delete-invitation]").forEach(button => button.addEventListener("click", () => deleteInvitation(button.dataset.deleteInvitation)));
   document.querySelectorAll("[data-toggle-group]").forEach(button => button.addEventListener("click", () => {
     const row = document.querySelector('[data-group-details="' + CSS.escape(button.dataset.toggleGroup) + '"]');
     if (!row) return;
@@ -915,6 +918,18 @@ async function updateInvitationName(id, name) {
   }
 }
 
+async function deleteInvitation(invitationId) {
+  const invitation = (window.__matiasAdmin?.invitations || []).find(item => String(item.id) === String(invitationId));
+  if (!invitation) return;
+  const name = removeEmojis(invitation.nombre_invitacion || invitation.nombre || "esta invitación");
+  if (!confirm("¿Eliminar la invitación «" + name + "» y todos sus integrantes? También se quitarán sus confirmaciones y reservas de regalos. Esta acción no se puede deshacer.")) return;
+  const button = document.querySelector('[data-delete-invitation="' + CSS.escape(String(invitationId)) + '"]');
+  if (button) { button.disabled = true; button.textContent = "…"; }
+  const { data, error } = await supabase.rpc("admin_eliminar_invitacion", { p_id: String(invitationId) });
+  if (error) { alert("No se pudo eliminar la invitación: " + error.message); if (button) { button.disabled = false; button.textContent = "Eliminar"; } return; }
+  if (!data || data.success !== true) { alert(data?.message || "No se confirmó la eliminación."); if (button) { button.disabled = false; button.textContent = "Eliminar"; } return; }
+  await loadAdmin();
+}
 async function updateGuest(id, state) {
   const { error } = await supabase.from("invitados").update({ estado: state }).eq("id", id);
   if (error) return alert("No se pudo actualizar la asistencia: " + error.message);
