@@ -156,7 +156,7 @@ async function loadGiftCatalog() {
           const total = Number(g.cantidad_total || 0);
           const reserved = Number(g.reservados || 0);
           const mine = !!g.seleccionado_por_mi;
-          const giftKey = removeEmojis(g.nombre).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toUpperCase().trim();
+          const giftKey = removeEmojis(g.nombre).toUpperCase().trim();
           const unlimited = giftKey === "ROPA DE 6 EN ADELANTE" || giftKey === "LLUVIA DE SOBRES";
           const defined = unlimited || total > 0;
           const soldOut = !unlimited && defined && available <= 0;
