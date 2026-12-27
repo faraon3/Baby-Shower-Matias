@@ -97,6 +97,10 @@ async function loadInvitation() {
       <div class="invite-body">
         <p class="welcome">Querida ${escapeHtml(greetingName)},</p>
         <p class="invitation-message">Hay momentos que se esperan con el corazón lleno de amor. Muy pronto llegará nuestro pequeño Matías y queremos compartir contigo la alegría de esta nueva aventura. Tu compañía hará que este día sea aún más especial. Nos encantará abrazarte y celebrar juntos su llegada.</p>
+        <div class="cover-diaper-note" role="note" aria-label="Información importante">
+          <span class="cover-note-icon" aria-hidden="true">♡</span>
+          <div><strong>IMPORTANTE</strong><p>Para celebrar con Matías, el cover será en pañales. 🧸💙</p></div>
+        </div>
         <div class="event-grid">
           <div class="info"><small>✧ CUÁNDO</small><strong>${escapeHtml(prettyDate(evento.fecha || "2027-01-16"))}</strong><span>3:00 p. m.</span></div>
           <div class="info"><small>✧ DÓNDE</small><strong>Casas del Prado</strong><span>Salón comunal · Bogotá</span></div>
