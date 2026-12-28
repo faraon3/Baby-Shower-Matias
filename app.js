@@ -955,20 +955,36 @@ async function markWhatsAppSent(invitationId) {
 }
 async function editGuestName(element) {
   const id = element.dataset.editGuest;
-  const guestRecord = window.__matiasAdmin.guests.find(item => String(item.id) === String(id));
-  if (!guestRecord) return;
-  const current = guestRecord.nombre || "";
+  const guest = window.__matiasAdmin?.guests.find(item => String(item.id) === String(id));
+  if (!guest) return;
+
+  const current = guest.nombre || "";
   const value = prompt("Modificar nombre de la persona:", current);
   if (value === null) return;
-  const cleanName = removeEmojis(value);
-  if (!cleanName || cleanName === current) return;
+
+  const cleanName = removeEmojis(value).trim();
+  if (!cleanName) return alert("El nombre no puede quedar vacío.");
+  if (cleanName === current) return;
+
+  element.disabled = true;
+  element.textContent = "Guardando…";
   const { error } = await supabase.from("invitados").update({ nombre: cleanName }).eq("id", id);
-  if (error) return alert("No se pudo guardar el nombre: " + error.message);
-  const guest = window.__matiasAdmin.guests.find(item => String(item.id) === String(id));
-  const search = document.querySelector("#search");
-  if (guest && search?.value && guest.nombre.toLocaleLowerCase("es").includes(search.value.toLocaleLowerCase("es"))) search.value = cleanName;
-  if (guest) guest.nombre = cleanName;
-  renderGuestRows();
+
+  if (error) {
+    element.disabled = false;
+    element.textContent = "Editar";
+    return alert("No se pudo guardar el nombre: " + error.message);
+  }
+
+  // Actualizar el registro y únicamente el nombre visible, sin reconstruir
+  // la tabla ni cerrar el grupo de integrantes.
+  guest.nombre = cleanName;
+  const nameNode = element.closest(".family-member")?.querySelector(".family-member-name");
+  if (nameNode) nameNode.textContent = sentenceCaseName(cleanName);
+
+  element.disabled = false;
+  element.textContent = "Editar";
+  element.title = "Nombre guardado";
 }
 
 async function addFamilyMember(invitationId) {
