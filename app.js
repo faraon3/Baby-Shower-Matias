@@ -373,6 +373,8 @@ async function reserveGift(giftId, button) {
     selectedCard.querySelector(".gift-image-wrap").appendChild(label);
   }
   button.className = "secondary gift-select-button gift-cancel-button";
+  button.disabled = false;
+  button.removeAttribute("disabled");
   button.removeAttribute("data-gift-id");
   button.dataset.cancelGiftId = String(giftId);
   button.dataset.giftName = selectedName;
