@@ -1672,3 +1672,42 @@ body{
   .gift-selected-item{width:100%;max-width:100%}
   .gift-selected-name{max-width:none;flex:1}
 }
+
+
+/* Transición limpia para el cambio automático de fotografías */
+.gift-carousel-image{
+  transition:opacity .28s ease, transform .42s ease;
+  will-change:opacity,transform;
+}
+.gift-carousel-image.is-changing{
+  opacity:.25;
+  transform:scale(.985);
+}
+.gift-carousel{
+  overflow:hidden;
+}
+.gift-card{
+  transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease;
+}
+.gift-card.gift-just-selected{
+  animation:giftSelectedPulse .72s ease both;
+  border-color:#8fc6b7;
+  box-shadow:0 0 0 3px rgba(115,184,164,.2),0 14px 30px rgba(54,105,92,.13);
+}
+.gift-card.gift-just-selected .gift-image-wrap{
+  animation:giftPhotoCelebrate .72s ease both;
+}
+@keyframes giftSelectedPulse{
+  0%{transform:scale(1)}
+  38%{transform:scale(1.025)}
+  100%{transform:scale(1)}
+}
+@keyframes giftPhotoCelebrate{
+  0%{filter:brightness(1)}
+  45%{filter:brightness(1.08) saturate(1.12)}
+  100%{filter:brightness(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .gift-carousel-image,.gift-card{transition:none!important}
+  .gift-card.gift-just-selected,.gift-card.gift-just-selected .gift-image-wrap{animation:none!important}
+}
