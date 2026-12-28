@@ -853,9 +853,11 @@ function renderGuestRows() {
         <span class="family-member-name">${escapeHtml(sentenceCaseName(removeEmojis(g.nombre)))}</span>
         <span class="member-state">${stateLabel}</span>
         <div class="row-actions">
+          <button class="small-btn secondary" type="button" data-edit-guest="${g.id}" title="Editar nombre">Editar</button>
           <button class="small-btn icon-btn state-confirmado ${g.estado === "confirmado" ? "is-active" : ""}" title="Confirmar" aria-label="Confirmar" data-id="${g.id}" data-state="confirmado">✓</button>
           <button class="small-btn icon-btn state-no-asiste ${g.estado === "no_asiste" ? "is-active" : ""}" title="No asiste" aria-label="No asiste" data-id="${g.id}" data-state="no_asiste">×</button>
           <button class="small-btn icon-btn state-pendiente ${g.estado === "pendiente" ? "is-active" : ""}" title="Pendiente" aria-label="Pendiente" data-id="${g.id}" data-state="pendiente">◷</button>
+          <button class="small-btn danger" type="button" data-remove-guest="${g.id}" title="Quitar integrante">Quitar</button>
         </div>
       </div>`;
     }).join("");
@@ -867,17 +869,11 @@ function renderGuestRows() {
       <td><span class="status ${inv.estado_envio === "enviado" ? "confirmado" : "pendiente"}">${inv.estado_envio === "enviado" ? "Enviado" : "Pendiente"}</span><div class="row-actions"><button class="small-btn secondary" type="button" data-whatsapp="${escapeHtml(inv.id || "")}" ${inv.codigo && inv.telefono_whatsapp ? "" : "disabled"}>WhatsApp</button>${inv.estado_envio === "enviado" ? "" : `<button class="small-btn secondary" type="button" data-mark-sent="${escapeHtml(inv.id || "")}" ${inv.telefono_whatsapp ? "" : "disabled"}>Marcar</button>`}</div></td>
       <td><button class="small-btn secondary icon-btn" title="Copiar enlace" aria-label="Copiar enlace" data-copy-invite="${codeAttr}" ${inv.codigo ? "" : "disabled"}>🔗</button></td>
       <td><div class="invitation-manage-actions">
-        ${members.length > 1
-          ? `<button class="small-btn secondary manage-btn" type="button" data-toggle-group="${escapeHtml(key)}">Gestionar ▾</button>`
-          : `<div class="row-actions individual-actions">
-              <button class="small-btn icon-btn state-confirmado ${members[0]?.estado === "confirmado" ? "is-active" : ""}" title="Confirmar" aria-label="Confirmar" data-id="${members[0]?.id}" data-state="confirmado">✓</button>
-              <button class="small-btn icon-btn state-no-asiste ${members[0]?.estado === "no_asiste" ? "is-active" : ""}" title="No asiste" aria-label="No asiste" data-id="${members[0]?.id}" data-state="no_asiste">×</button>
-              <button class="small-btn icon-btn state-pendiente ${members[0]?.estado === "pendiente" ? "is-active" : ""}" title="Pendiente" aria-label="Pendiente" data-id="${members[0]?.id}" data-state="pendiente">◷</button>
-            </div>`}
+        <button class="small-btn secondary manage-btn" type="button" data-toggle-group="${escapeHtml(key)}">Integrantes ▾</button>
         <button class="small-btn danger invitation-delete-btn" type="button" data-delete-invitation="${escapeHtml(inv.id || "")}" title="Eliminar toda esta invitación">Eliminar</button>
       </div></td>
     </tr>
-    ${members.length > 1 ? `<tr class="family-details" data-group-details="${escapeHtml(key)}" hidden><td colspan="7"><div class="family-details-inner"><strong>Integrantes de ${escapeHtml(removeEmojis(label))}</strong>${details}</div></td></tr>` : ""}`;
+    <tr class="family-details" data-group-details="${escapeHtml(key)}" hidden><td colspan="7"><div class="family-details-inner"><strong>Integrantes de ${escapeHtml(removeEmojis(label))} (${members.length})</strong>${details}<button class="small-btn secondary" type="button" data-add-member="${escapeHtml(inv.id || "")}">＋ Agregar integrante</button></div></td></tr>`;
   }).join("");
 
   document.querySelectorAll("[data-id][data-state]").forEach(button =>
@@ -898,6 +894,9 @@ function renderGuestRows() {
   document.querySelectorAll("[data-whatsapp]").forEach(button => button.addEventListener("click", () => openWhatsApp(button.dataset.whatsapp)));
   document.querySelectorAll("[data-mark-sent]").forEach(button => button.addEventListener("click", () => markWhatsAppSent(button.dataset.markSent)));
   document.querySelectorAll("[data-edit-invitation]").forEach(button => button.addEventListener("click", () => editInvitationName(button)));
+  document.querySelectorAll("[data-edit-guest]").forEach(button => button.addEventListener("click", () => editGuestName(button)));
+  document.querySelectorAll("[data-remove-guest]").forEach(button => button.addEventListener("click", () => removeGuest(button.dataset.removeGuest)));
+  document.querySelectorAll("[data-add-member]").forEach(button => button.addEventListener("click", () => addFamilyMember(button.dataset.addMember)));
 }
 
 function invitationUrl(invitation) {
@@ -968,6 +967,30 @@ async function editGuestName(element) {
   if (guest && search?.value && guest.nombre.toLocaleLowerCase("es").includes(search.value.toLocaleLowerCase("es"))) search.value = cleanName;
   if (guest) guest.nombre = cleanName;
   renderGuestRows();
+}
+
+async function addFamilyMember(invitationId) {
+  if (!invitationId) return;
+  const value = prompt("Nombre del nuevo integrante:");
+  if (value === null) return;
+  const name = removeEmojis(value);
+  if (!name) return alert("Escribe el nombre del integrante.");
+  const { error } = await supabase.from("invitados").insert({
+    invitacion_id: invitationId,
+    nombre: name,
+    estado: "pendiente",
+    relacion: "acompañante"
+  });
+  if (error) return alert("No se pudo agregar el integrante: " + error.message);
+  await loadAdmin();
+}
+async function removeGuest(guestId) {
+  const guest = window.__matiasAdmin?.guests.find(item => String(item.id) === String(guestId));
+  if (!guest) return;
+  if (!confirm("¿Quitar a " + guest.nombre + " de esta invitación?")) return;
+  const { error } = await supabase.from("invitados").delete().eq("id", guestId);
+  if (error) return alert("No se pudo quitar el integrante: " + error.message);
+  await loadAdmin();
 }
 
 async function editInvitationName(element) {
