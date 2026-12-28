@@ -955,7 +955,9 @@ async function markWhatsAppSent(invitationId) {
 }
 async function editGuestName(element) {
   const id = element.dataset.editGuest;
-  const current = element.textContent.trim();
+  const guestRecord = window.__matiasAdmin.guests.find(item => String(item.id) === String(id));
+  if (!guestRecord) return;
+  const current = guestRecord.nombre || "";
   const value = prompt("Modificar nombre de la persona:", current);
   if (value === null) return;
   const cleanName = removeEmojis(value);
