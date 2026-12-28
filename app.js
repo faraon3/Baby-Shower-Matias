@@ -881,11 +881,6 @@ function renderGuestRows() {
       : confirmed === members.length ? "Todos confirmados"
       : absent === members.length ? "Ninguno asistirá"
       : confirmed + absent === 0 ? "Todos pendientes" : "Confirmación parcial";
-    const attendanceDetail = [
-      confirmed + (confirmed === 1 ? " confirmado" : " confirmados"),
-      pending + (pending === 1 ? " pendiente" : " pendientes"),
-      absent + (absent === 1 ? " no asiste" : " no asisten")
-    ].join(" · ");
     const statusClass = confirmed === members.length ? "confirmado"
       : absent === members.length ? "no_asiste"
       : confirmed + absent === 0 ? "pendiente" : "parcial";
@@ -907,7 +902,7 @@ function renderGuestRows() {
     return `<tr class="family-summary">
       <td class="invitation-name-cell"><button type="button" class="invitation-edit-trigger" data-edit-invitation="${inv.id || ""}" title="Editar nombre que aparece en la invitación"><span>${escapeHtml(titleCaseName(removeEmojis(inv.nombre_invitacion || label)))}</span><span class="edit-pencil" aria-hidden="true">✎</span></button></td>
       <td>${members.length}</td>
-      <td><span class="status ${statusClass}">${status}</span><small class="group-count">${attendanceDetail}</small></td>
+      <td><span class="status ${statusClass}">${status}</span></td>
       <td><button class="small-btn secondary" type="button" data-edit-phone="${inv.id || ""}">${inv.telefono_whatsapp ? escapeHtml(inv.telefono_whatsapp) : "＋ Añadir número"}</button></td>
       <td><button class="small-btn secondary whatsapp-send-btn" type="button" data-whatsapp="${escapeHtml(inv.id || "")}" aria-label="Enviar WhatsApp" title="Enviar WhatsApp" ${inv.codigo && inv.telefono_whatsapp ? "" : "disabled"}><img class="whatsapp-row-icon" src="./assets/whatsapp.png" alt="WhatsApp" loading="lazy"></button></td><td><span class="status ${inv.estado_envio === "enviado" ? "confirmado" : "pendiente"}">${inv.estado_envio === "enviado" ? "Enviado" : "Pendiente"}</span><div class="row-actions">${inv.estado_envio === "enviado" ? "" : `<button class="small-btn secondary" type="button" data-mark-sent="${escapeHtml(inv.id || "")}" ${inv.telefono_whatsapp ? "" : "disabled"}>Marcar</button>`}</div></td>
       <td><div class="invitation-manage-actions">
