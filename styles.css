@@ -1880,3 +1880,9 @@ body{
 .whatsapp-column-heading { text-align:center !important; }
 .whatsapp-heading-icon { display:inline-flex; width:27px; height:27px; vertical-align:middle; }
 .whatsapp-heading-icon svg { display:block; width:100%; height:100%; }
+
+
+/* Botón de WhatsApp por invitación */
+.whatsapp-send-btn { width:38px; min-width:38px; height:34px; padding:4px !important; display:inline-flex; align-items:center; justify-content:center; }
+.whatsapp-row-icon { width:25px; height:25px; display:block; }
+.whatsapp-send-btn:disabled { opacity:.45; }
