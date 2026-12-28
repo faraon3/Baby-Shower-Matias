@@ -114,8 +114,10 @@ async function loadInvitation() {
         <div class="guest-list">
           
           <div class="guest-response-list">
-            ${personas.map(p => `<div class="guest-response"><span class="guest-response-name">${escapeHtml(removeEmojis(p.nombre))}</span><div class="guest-choice-group" role="group" aria-label="Confirmación de ${escapeHtml(removeEmojis(p.nombre))}"><button type="button" class="guest-choice attend ${p.estado === "confirmado" ? "is-selected" : ""}" data-person-id="${escapeHtml(p.id)}" data-state="confirmado" ${deadlinePassed ? "disabled" : ""}>Sí, asistiré</button><button type="button" class="guest-choice decline ${p.estado === "no_asiste" ? "is-selected" : ""}" data-person-id="${escapeHtml(p.id)}" data-state="no_asiste" ${deadlinePassed ? "disabled" : ""}>No podré asistir</button></div></div>`).join("")}
-          </div>
+            ${personas.length > 1
+              ? `<div class="guest-response" data-person-ids="${escapeHtml(JSON.stringify(personas.map(p => p.id)))}"><span class="guest-response-name">Confirmación para toda la familia</span><div class="guest-choice-group" role="group" aria-label="Confirmación de asistencia para toda la familia"><button type="button" class="guest-choice attend ${personas.every(p => p.estado === "confirmado") ? "is-selected" : ""}" data-state="confirmado" ${deadlinePassed ? "disabled" : ""}>Sí, asistiremos</button><button type="button" class="guest-choice decline ${personas.every(p => p.estado === "no_asiste") ? "is-selected" : ""}" data-state="no_asiste" ${deadlinePassed ? "disabled" : ""}>No podremos asistir</button></div></div>`
+              : personas.map(p => `<div class="guest-response"><span class="guest-response-name">${escapeHtml(removeEmojis(p.nombre))}</span><div class="guest-choice-group" role="group" aria-label="Confirmación de ${escapeHtml(removeEmojis(p.nombre))}"><button type="button" class="guest-choice attend ${p.estado === "confirmado" ? "is-selected" : ""}" data-person-id="${escapeHtml(p.id)}" data-state="confirmado" ${deadlinePassed ? "disabled" : ""}>Sí, asistiré</button><button type="button" class="guest-choice decline ${p.estado === "no_asiste" ? "is-selected" : ""}" data-person-id="${escapeHtml(p.id)}" data-state="no_asiste" ${deadlinePassed ? "disabled" : ""}>No podré asistir</button></div></div>`).join("")}
+          </div>>
         </div>
         <div id="rsvp-status" aria-live="polite">
           ${personas.length && personas.every(p => p.estado && p.estado !== "pendiente") ? (() => { const allYes = personas.every(p => p.estado === "confirmado"); return '<div class="rsvp-success"><span class="rsvp-success-icon">♡</span><strong>' + (allYes ? '¡Qué alegría que nos acompañes!' : '¡Gracias por avisarnos!') + '</strong><span>' + (allYes ? 'Estamos felices de compartir este día contigo.' : 'Te enviaremos todo nuestro cariño ese día.') + '</span></div>'; })() : ""}
@@ -422,7 +424,12 @@ async function saveInvitationResponses() {
   const feedback = document.querySelector("#feedback");
   const statusPanel = document.querySelector("#rsvp-status");
   const rows = [...document.querySelectorAll(".guest-response")];
-  const respuestas = rows.map(row => { const selected = row.querySelector(".guest-choice.is-selected"); return { id: row.querySelector(".guest-choice")?.dataset.personId, estado: selected?.dataset.state || "pendiente" }; });
+  const respuestas = rows.flatMap(row => {
+    const selected = row.querySelector(".guest-choice.is-selected");
+    const estado = selected?.dataset.state || "pendiente";
+    const personIds = row.dataset.personIds ? JSON.parse(row.dataset.personIds) : [row.querySelector(".guest-choice")?.dataset.personId];
+    return personIds.filter(Boolean).map(id => ({ id, estado }));
+  });
   if (!respuestas.length) {
     feedback.innerHTML = '<div class="error">No encontramos integrantes para actualizar.</div>';
     return;
