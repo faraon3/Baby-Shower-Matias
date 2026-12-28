@@ -1711,3 +1711,114 @@ body{
   .gift-carousel-image,.gift-card{transition:none!important}
   .gift-card.gift-just-selected,.gift-card.gift-just-selected .gift-image-wrap{animation:none!important}
 }
+
+
+/* Confirmación de regalos con estética cálida del Baby Shower */
+.gift-confirm-overlay{
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  display:grid;
+  place-items:center;
+  padding:20px;
+  background:rgba(20,43,55,.48);
+  backdrop-filter:blur(5px);
+  animation:giftConfirmFade .2s ease both;
+}
+.gift-confirm-dialog{
+  position:relative;
+  width:min(100%,420px);
+  padding:30px 26px 24px;
+  border:1px solid #e8dfc8;
+  border-radius:25px;
+  background:linear-gradient(155deg,#fffefa 0%,#f3f8f6 100%);
+  box-shadow:0 24px 70px rgba(20,43,55,.24);
+  text-align:center;
+  animation:giftConfirmPop .32s cubic-bezier(.2,.8,.2,1) both;
+}
+.gift-confirm-close{
+  position:absolute;
+  top:12px;
+  right:14px;
+  width:34px;
+  height:34px;
+  border:0;
+  border-radius:50%;
+  background:#edf3f1;
+  color:#54717a;
+  font-size:23px;
+  cursor:pointer;
+}
+.gift-confirm-icon{
+  display:grid;
+  place-items:center;
+  width:78px;
+  height:78px;
+  margin:0 auto 15px;
+  overflow:hidden;
+  border:3px solid #fff;
+  border-radius:24px;
+  background:#eaf4f2;
+  box-shadow:0 5px 18px rgba(53,105,115,.13);
+  font-size:39px;
+}
+.gift-confirm-icon img{width:100%;height:100%;object-fit:contain}
+.gift-confirm-kicker{
+  margin-bottom:8px;
+  color:#438493;
+  font-size:.66rem;
+  font-weight:850;
+  letter-spacing:.13em;
+}
+.gift-confirm-dialog h2{
+  margin:0 0 9px;
+  color:#244e64;
+  font-family:Georgia,serif;
+  font-size:1.55rem;
+}
+.gift-confirm-dialog p{
+  margin:0 auto;
+  max-width:330px;
+  color:#647a80;
+  font-size:.94rem;
+  line-height:1.55;
+}
+.gift-confirm-actions{
+  display:flex;
+  gap:10px;
+  margin-top:23px;
+}
+.gift-confirm-actions button{
+  flex:1;
+  min-height:46px;
+  padding:10px 13px;
+  border-radius:14px;
+  font:inherit;
+  font-size:.88rem;
+  font-weight:800;
+  cursor:pointer;
+  transition:transform .18s ease,filter .18s ease;
+}
+.gift-confirm-actions button:hover{transform:translateY(-2px);filter:brightness(1.03)}
+.gift-confirm-cancel{
+  border:1px solid #dce6e3;
+  background:#fff;
+  color:#52717a;
+}
+.gift-confirm-accept{
+  border:1px solid #367f91;
+  background:linear-gradient(135deg,#438fa0,#27798b);
+  color:#fff;
+  box-shadow:0 5px 12px rgba(48,119,137,.2);
+}
+.gift-confirm-overlay.is-closing{opacity:0;transition:opacity .16s ease}
+@keyframes giftConfirmFade{from{opacity:0}to{opacity:1}}
+@keyframes giftConfirmPop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:420px){
+  .gift-confirm-dialog{padding:27px 18px 20px;border-radius:21px}
+  .gift-confirm-actions{flex-direction:column-reverse}
+}
+@media(prefers-reduced-motion:reduce){
+  .gift-confirm-overlay,.gift-confirm-dialog{animation:none!important}
+  .gift-confirm-actions button{transition:none!important}
+}
