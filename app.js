@@ -361,12 +361,39 @@ async function reserveGift(giftId, button) {
     return;
   }
   const selectedCard = button.closest(".gift-card");
-  selectedCard?.classList.add("gift-just-selected");
-  button.textContent = "¡Detalle elegido! ♡";
+  const selectedName = selectedCard?.querySelector("h3")?.textContent || data.regalo || "Tu detalle";
+  const selectedPhoto = selectedCard?.querySelector(".gift-carousel-image")?.getAttribute("src") || "";
+  selectedCard?.classList.add("gift-just-selected", "is-mine");
+  const status = selectedCard?.querySelector(".gift-status");
+  if (status) { status.textContent = "Tu elección"; status.className = "gift-status reserved"; }
+  else if (selectedCard?.querySelector(".gift-image-wrap")) {
+    const label = document.createElement("span");
+    label.className = "gift-status reserved";
+    label.textContent = "Tu elección";
+    selectedCard.querySelector(".gift-image-wrap").appendChild(label);
+  }
+  button.className = "secondary gift-select-button gift-cancel-button";
+  button.removeAttribute("data-gift-id");
+  button.dataset.cancelGiftId = String(giftId);
+  button.dataset.giftName = selectedName;
+  button.textContent = "Cambiar mi elección";
+  const selectedList = document.querySelector(".gift-selected-list");
+  const emptyText = document.querySelector(".gift-my-selections > .muted");
+  if (emptyText) emptyText.remove();
+  const item = document.createElement("div");
+  item.className = "gift-selected-item";
+  item.dataset.selectedGiftId = String(giftId);
+  item.innerHTML = '<div class="gift-selected-thumb">' + (selectedPhoto ? '<img src="' + escapeHtml(selectedPhoto) + '" alt="" loading="lazy">' : '<span aria-hidden="true">🧸</span>') + '</div><span class="gift-selected-name">' + escapeHtml(sentenceCaseName(selectedName)) + '</span><button class="gift-selected-remove" type="button" data-cancel-gift-id="' + escapeHtml(giftId) + '" data-gift-name="' + escapeHtml(selectedName) + '" aria-label="Quitar ' + escapeHtml(selectedName) + ' de mis detalles" title="Quitar este detalle">×</button>';
+  if (selectedList) selectedList.appendChild(item);
+  else {
+    const list = document.createElement("div");
+    list.className = "gift-selected-list";
+    list.appendChild(item);
+    document.querySelector(".gift-my-selections")?.appendChild(list);
+  }
   launchGiftCelebration();
   const feedback = document.querySelector("#gift-feedback");
-  if (feedback) feedback.innerHTML = '<div class="gift-celebration-message"><span aria-hidden="true">♡ ✦ 🧸 ✦ ♡</span><strong>¡Qué bonito detalle!</strong><span>' + escapeHtml(data.regalo || "Tu detalle") + ' será parte de esta dulce celebración.</span></div>';
-  window.setTimeout(() => loadGiftCatalog(), 850);
+  if (feedback) feedback.innerHTML = '<div class="gift-celebration-message"><span aria-hidden="true">♡ ✦ 🧸 ✦ ♡</span><strong>¡Qué bonito detalle!</strong><span>' + escapeHtml(data.regalo || selectedName) + ' será parte de esta dulce celebración.</span></div>';
 }
 
 function startEventCountdown() {
