@@ -857,7 +857,9 @@ function renderGuestRows() {
       pending + (pending === 1 ? " pendiente" : " pendientes"),
       absent + (absent === 1 ? " no asiste" : " no asisten")
     ].join(" · ");
-    const statusClass = confirmed === members.length ? "confirmado" : confirmed + absent === 0 ? "pendiente" : "parcial";
+    const statusClass = confirmed === members.length ? "confirmado"
+      : absent === members.length ? "no_asiste"
+      : confirmed + absent === 0 ? "pendiente" : "parcial";
     const codeAttr = escapeHtml(inv.codigo || "");
     const details = members.map(g => {
       const stateLabel = g.estado === "confirmado" ? "Confirmado" : g.estado === "no_asiste" ? "No asiste" : "Pendiente";
