@@ -226,7 +226,7 @@ async function loadGiftCatalog() {
     const timer = window.setInterval(() => {
       if (!box.isConnected) { window.clearInterval(timer); return; }
       if (!paused) showCarousel(box, state.index + 1);
-    }, 4200);
+    }, 2500);
     carouselTimers.push(timer);
   });
   const showCarousel = (box, next) => {
