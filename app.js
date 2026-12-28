@@ -539,6 +539,7 @@ async function loadAdmin() {
         <button type="button" class="admin-tab" data-admin-tab="gifts"><span>🎁</span> Regalos</button>
         <button type="button" class="admin-tab" data-admin-tab="reservations"><span>▣</span> Reservas <small>${giftReservations.length}</small></button>
       </nav>
+      <div class="admin-tab-panel is-active" data-admin-panel="guests">
       <div class="stats">
         <button class="stat" type="button" data-filter="confirmado"><strong>${confirmadosPersonas}</strong><span>Confirmados</span></button>
         <button class="stat" type="button" data-filter="pendiente"><strong>${pendientesPersonas}</strong><span>Pendientes</span></button>
