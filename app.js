@@ -194,7 +194,7 @@ async function loadGiftCatalog() {
       <div id="gift-feedback" aria-live="polite"></div>
     </section>`;
   // Permite retirar una elección desde el resumen superior.
-  document.querySelector(".gift-selected-list")?.addEventListener("click", event => {
+  document.querySelector(".gift-my-selections")?.addEventListener("click", event => {
     const remove = event.target.closest("[data-cancel-gift-id]");
     if (remove) cancelGiftReservation(remove.dataset.cancelGiftId, remove);
   });
