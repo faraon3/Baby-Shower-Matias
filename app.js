@@ -281,9 +281,38 @@ async function loadGiftCatalog() {
   });
 }
 
+function showGiftConfirm({ title, message, confirmLabel = "Sí, elegir este detalle", image = "" }) {
+  return new Promise(resolve => {
+    const overlay = document.createElement("div");
+    overlay.className = "gift-confirm-overlay";
+    overlay.innerHTML = `
+      <section class="gift-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="gift-confirm-title" aria-describedby="gift-confirm-message">
+        <button class="gift-confirm-close" type="button" aria-label="Cerrar">×</button>
+        <div class="gift-confirm-icon">${image ? '<img src="' + escapeHtml(image) + '" alt="">' : '<span aria-hidden="true">🧸</span>'}</div>
+        <div class="gift-confirm-kicker">UN DETALLE LLENO DE CARIÑO</div>
+        <h2 id="gift-confirm-title">${escapeHtml(title)}</h2>
+        <p id="gift-confirm-message">${escapeHtml(message)}</p>
+        <div class="gift-confirm-actions">
+          <button class="gift-confirm-cancel" type="button">Ahora no</button>
+          <button class="gift-confirm-accept" type="button">${escapeHtml(confirmLabel)}</button>
+        </div>
+      </section>`;
+    document.body.appendChild(overlay);
+    const finish = value => { overlay.classList.add("is-closing"); window.setTimeout(() => overlay.remove(), 160); resolve(value); };
+    overlay.querySelector(".gift-confirm-close").addEventListener("click", () => finish(false));
+    overlay.querySelector(".gift-confirm-cancel").addEventListener("click", () => finish(false));
+    overlay.querySelector(".gift-confirm-accept").addEventListener("click", () => finish(true));
+    overlay.addEventListener("click", event => { if (event.target === overlay) finish(false); });
+    const onKey = event => { if (event.key === "Escape") { finish(false); document.removeEventListener("keydown", onKey); } };
+    document.addEventListener("keydown", onKey);
+    overlay.querySelector(".gift-confirm-accept").focus();
+  });
+}
+
 async function cancelGiftReservation(giftId, button) {
   const giftName = button.dataset.giftName || button.closest(".gift-card")?.querySelector("h3")?.textContent || "este detalle";
-  if (!confirm("¿Quieres quitar la reserva de " + giftName + "? La unidad volverá a estar disponible para todas las familias.")) return;
+  const accepted = await showGiftConfirm({ title: "¿Quieres cambiar tu detalle?", message: "Si lo quitas, este regalo volverá a estar disponible para otra familia.", confirmLabel: "Sí, quitar detalle" });
+  if (!accepted) return;
   button.disabled = true;
   button.textContent = "Actualizando…";
   const { data, error } = await supabase.rpc("cancelar_reserva_regalo", { p_codigo: code, p_regalo_id: giftId });
@@ -316,7 +345,9 @@ function launchGiftCelebration() {
 
 async function reserveGift(giftId, button) {
   const giftName = button.closest(".gift-card")?.querySelector("h3")?.textContent || "este regalo";
-  if (!confirm("¿Te gustaría regalar " + giftName + " a Matias?")) return;
+  const photo = button.closest(".gift-card")?.querySelector(".gift-carousel-image")?.src || "";
+  const accepted = await showGiftConfirm({ title: "¡Qué lindo detalle!", message: "¿Te gustaría regalar " + giftName + " a Matias? Tu elección quedará guardada para esta invitación.", confirmLabel: "Sí, elegir este regalo", image: photo });
+  if (!accepted) return;
   button.disabled = true;
   button.textContent = "Guardando tu elección…";
   const { data, error } = await supabase.rpc("reservar_regalo", {
