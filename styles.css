@@ -1933,3 +1933,45 @@ body{
 .panel-card .table-wrap:has(#guest-rows) td:nth-child(7) { width:17% !important; }
 #guest-rows .family-summary .whatsapp-send-btn { margin:0 auto; }
 #guest-rows .family-summary td:nth-child(6) .row-actions { margin-top:2px; }
+
+
+/* Afinar espacios de la tabla: columnas ajustadas al contenido */
+.panel-card:has(#guest-rows) {
+  width: min(100%, 1240px) !important;
+  max-width: 1240px !important;
+}
+.panel-card .table-wrap:has(#guest-rows) table {
+  width:100% !important;
+  min-width:980px !important;
+  table-layout:fixed !important;
+  border-spacing:0 !important;
+}
+.panel-card .table-wrap:has(#guest-rows) th,
+.panel-card .table-wrap:has(#guest-rows) td {
+  padding:5px 6px !important;
+}
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(1),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(1) { width:20% !important; }
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(2),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(2) { width:6% !important; }
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(3),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(3) { width:20% !important; }
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(4),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(4) { width:13% !important; }
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(5),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(5) { width:8% !important; }
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(6),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(6) { width:9% !important; }
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(7),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(7) { width:14% !important; }
+#guest-rows .family-summary td { padding-top:3px !important; padding-bottom:3px !important; }
+#guest-rows .family-summary .group-count { font-size:.62rem !important; margin-top:1px !important; }
+#guest-rows .family-summary .status { font-size:.62rem !important; padding:3px 6px !important; }
+#guest-rows .family-summary .invitation-edit-trigger { gap:4px; }
+#guest-rows .family-summary .whatsapp-send-btn { width:29px !important; min-width:29px !important; height:27px !important; }
+#guest-rows .family-summary .whatsapp-row-icon { width:20px !important; height:20px !important; }
+#guest-rows .invitation-manage-actions { gap:4px !important; }
+#guest-rows .invitation-manage-actions .small-btn { padding:4px 6px !important; font-size:.62rem !important; }
+@media (max-width:700px) {
+  .panel-card .table-wrap:has(#guest-rows) table { min-width:980px !important; }
+}
