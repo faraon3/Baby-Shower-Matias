@@ -846,9 +846,17 @@ function renderGuestRows() {
     const absent = members.filter(g => g.estado === "no_asiste").length;
     const pending = members.length - confirmed - absent;
     const label = inv.nombre_invitacion || members[0]?.nombre || "Invitación";
-    const status = confirmed === members.length ? "Todos confirmados" :
-      absent === members.length ? "No asistirán" :
-      confirmed + absent === 0 ? "Pendientes" : "Confirmación parcial";
+    const singular = members.length === 1;
+    const status = singular
+      ? (confirmed === 1 ? "Confirmado" : absent === 1 ? "No asiste" : "Pendiente")
+      : confirmed === members.length ? "Todos confirmados"
+      : absent === members.length ? "Ninguno asistirá"
+      : confirmed + absent === 0 ? "Todos pendientes" : "Confirmación parcial";
+    const attendanceDetail = [
+      confirmed + (confirmed === 1 ? " confirmado" : " confirmados"),
+      pending + (pending === 1 ? " pendiente" : " pendientes"),
+      absent + (absent === 1 ? " no asiste" : " no asisten")
+    ].join(" · ");
     const statusClass = confirmed === members.length ? "confirmado" : confirmed + absent === 0 ? "pendiente" : "parcial";
     const codeAttr = escapeHtml(inv.codigo || "");
     const details = members.map(g => {
@@ -868,7 +876,7 @@ function renderGuestRows() {
     return `<tr class="family-summary">
       <td class="invitation-name-cell"><button type="button" class="invitation-edit-trigger" data-edit-invitation="${inv.id || ""}" title="Editar nombre que aparece en la invitación"><span>${escapeHtml(titleCaseName(removeEmojis(inv.nombre_invitacion || label)))}</span><span class="edit-pencil" aria-hidden="true">✎</span></button></td>
       <td>${members.length}</td>
-      <td><span class="status ${statusClass}">${status}</span><small class="group-count">${confirmed} confirmados · ${pending} pendientes · ${absent} no asisten</small></td>
+      <td><span class="status ${statusClass}">${status}</span><small class="group-count">${attendanceDetail}</small></td>
       <td><button class="small-btn secondary" type="button" data-edit-phone="${inv.id || ""}">${inv.telefono_whatsapp ? escapeHtml(inv.telefono_whatsapp) : "＋ Añadir número"}</button></td>
       <td><span class="status ${inv.estado_envio === "enviado" ? "confirmado" : "pendiente"}">${inv.estado_envio === "enviado" ? "Enviado" : "Pendiente"}</span><div class="row-actions"><button class="small-btn secondary" type="button" data-whatsapp="${escapeHtml(inv.id || "")}" ${inv.codigo && inv.telefono_whatsapp ? "" : "disabled"}>WhatsApp</button>${inv.estado_envio === "enviado" ? "" : `<button class="small-btn secondary" type="button" data-mark-sent="${escapeHtml(inv.id || "")}" ${inv.telefono_whatsapp ? "" : "disabled"}>Marcar</button>`}</div></td>
       <td><button class="small-btn secondary icon-btn" title="Copiar enlace" aria-label="Copiar enlace" data-copy-invite="${codeAttr}" ${inv.codigo ? "" : "disabled"}>🔗</button></td>
