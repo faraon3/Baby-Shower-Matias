@@ -535,12 +535,10 @@ async function loadAdmin() {
     <section class="panel-card" style="width:min(100%,900px)">
       <div class="toolbar"><div><h2>Panel de Matias</h2><div class="muted">Sesión: ${escapeHtml(user.email)}</div></div><button class="secondary" id="logout">Cerrar sesión</button></div>
       <div class="stats">
-        <button class="stat" type="button" data-filter="confirmado"><strong>${Number(s.confirmados || 0)}</strong><span>Confirmados</span></button>
-        <button class="stat" type="button" data-filter="pendiente"><strong>${Number(s.pendientes || 0)}</strong><span>Pendientes</span></button>
-        <button class="stat" type="button" data-filter="no_asiste"><strong>${Number(s.no_asisten || 0)}</strong><span>No asistirán</span></button>
-        <button class="stat" type="button" data-filter="presencial"><strong>${Number(s.personas_presenciales || 0)}</strong><span>Personas presenciales</span></button>
-        <button class="stat" type="button" data-filter="virtual"><strong>${Number(s.invitaciones_virtuales || 0)}</strong><span>Invitaciones virtuales</span></button>
-        <button class="stat" type="button" data-filter="regalos"><strong>${Number(s.total_regalos || 0)}</strong><span>Regalos</span></button>
+        <button class="stat" type="button" data-filter="confirmado"><strong>${confirmadosPersonas}</strong><span>Confirmados</span></button>
+        <button class="stat" type="button" data-filter="pendiente"><strong>${pendientesPersonas}</strong><span>Pendientes</span></button>
+        <button class="stat" type="button" data-filter="no_asiste"><strong>${noAsistenPersonas}</strong><span>No asistirán</span></button>
+        <button class="stat" type="button" data-filter="all"><strong>${totalPersonas}</strong><span>Total de personas</span></button>
         <button class="stat" type="button" data-filter="enviado"><strong>${enviados}</strong><span>WhatsApp enviados</span></button>
         <button class="stat" type="button" data-filter="envio_pendiente"><strong>${pendientesEnvio}</strong><span>Listos por enviar</span></button>
         <button class="stat" type="button" data-filter="sin_telefono"><strong>${sinTelefono}</strong><span>Sin teléfono</span></button>
@@ -588,8 +586,7 @@ async function loadAdmin() {
   document.querySelector("#search").addEventListener("input", renderGuestRows);
   document.querySelectorAll("[data-filter]").forEach(card => card.addEventListener("click", () => {
     const filter = card.dataset.filter;
-    if (filter === "regalos") { document.querySelector("#gifts-table").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
-    window.__matiasGuestFilter = window.__matiasGuestFilter === filter ? "all" : filter;
+    window.__matiasGuestFilter = filter === "all" ? "all" : (window.__matiasGuestFilter === filter ? "all" : filter);
     document.querySelectorAll("[data-filter]").forEach(item => item.classList.toggle("active", item.dataset.filter === window.__matiasGuestFilter));
     renderGuestRows();
   }));
