@@ -532,8 +532,14 @@ async function loadAdmin() {
   const porcentajeNoAsiste = totalPersonas ? Math.round(noAsistenPersonas / totalPersonas * 100) : 0;
   window.__matiasAdmin = { invitations, guests, gifts };
   app.innerHTML = `
-    <section class="panel-card" style="width:min(100%,900px)">
+    <section class="panel-card admin-panel" style="width:min(100%,1320px)">
       <div class="toolbar"><div><h2>Panel de Matias</h2><div class="muted">Sesión: ${escapeHtml(user.email)}</div></div><button class="secondary" id="logout">Cerrar sesión</button></div>
+      <nav class="admin-section-tabs" aria-label="Secciones del panel">
+        <button type="button" class="admin-tab is-active" data-admin-tab="guests"><span>♙</span> Invitados</button>
+        <button type="button" class="admin-tab" data-admin-tab="gifts"><span>🎁</span> Regalos</button>
+        <button type="button" class="admin-tab" data-admin-tab="reservations"><span>▣</span> Reservas <small>${giftReservations.length}</small></button>
+      </nav>
+      <div class="admin-tab-panel is-active" data-admin-panel="guests">
       <div class="stats">
         <button class="stat" type="button" data-filter="confirmado"><strong>${confirmadosPersonas}</strong><span>Confirmados</span></button>
         <button class="stat" type="button" data-filter="pendiente"><strong>${pendientesPersonas}</strong><span>Pendientes</span></button>
@@ -569,13 +575,34 @@ async function loadAdmin() {
       <div class="table-wrap">
         <table><thead><tr><th>Nombre en la invitación</th><th>Integrantes</th><th>Asistencia</th><th>WhatsApp</th><th>Enviar a WhatsApp</th><th>Envío</th><th>Gestionar</th></tr></thead><tbody id="guest-rows"></tbody></table>
       </div>
+      </div>
+      <div class="admin-tab-panel" data-admin-panel="gifts">
       <div class="toolbar"><h3>Regalos (${gifts.length})</h3><button class="primary" id="add-gift" type="button">＋ Agregar</button></div>
       <div class="table-wrap gift-admin-wrap" id="gifts-table"><table class="gift-admin-table"><thead><tr><th>Foto</th><th>Nombre <small>(doble clic para editar)</small></th><th>Total</th><th>Reserv.</th><th>Disp.</th><th>Acciones</th></tr></thead><tbody>${gifts.map(g => { const total = Number(g.cantidad_total || 0); const reserved = giftReservations.filter(r => r.regalo_id === g.id).length; const imgs = g.image_urls?.length ? g.image_urls : (g.image_url ? [g.image_url] : []); return `<tr><td>${imgs[0] ? '<img class="admin-gift-thumb" src="' + escapeHtml(imgs[0]) + '" alt="">' : "🧸"}</td><td><span class="gift-name-edit" data-inline-gift-name="${g.id}" title="Doble clic para cambiar el nombre">${escapeHtml(sentenceCaseName(removeEmojis(g.nombre)))}</span><small>${escapeHtml(g.categoria || "")}</small></td><td>${total || "—"}</td><td>${reserved}</td><td>${total ? Math.max(0,total-reserved) : "—"}</td><td><div class="gift-row-actions"><button class="small-btn secondary" data-gift-photos="${g.id}" type="button">Fotos ${imgs.length ? "(" + imgs.length + ")" : ""}</button><button class="small-btn secondary" data-edit-gift="${g.id}" type="button">Más</button><button class="small-btn danger" data-delete-gift="${g.id}" type="button" ${reserved ? "disabled title='Tiene reservas'" : ""}>×</button></div></td></tr>`; }).join("")}</tbody></table></div>
       <div id="gift-admin-feedback" aria-live="polite"></div>
+      </div>
+      <div class="admin-tab-panel" data-admin-panel="reservations">
       <div class="toolbar"><h3>Regalos reservados (${giftReservations.length})</h3></div>
       <div class="table-wrap" id="gift-reservations-table"><table><thead><tr><th>Regalo</th><th>Familia / invitación</th><th>Fecha de selección</th></tr></thead><tbody>${giftReservations.map(r => `<tr><td>${escapeHtml(r.regalo)}</td><td>${escapeHtml(r.invitacion)}</td><td>${r.fecha ? escapeHtml(new Date(r.fecha).toLocaleString("es-CO")) : "—"}</td></tr>`).join("") || '<tr><td colspan="3">Todavía no hay regalos reservados.</td></tr>'}</tbody></table></div>
+      </div>
     </section>`;
   document.querySelector("#logout").addEventListener("click", async () => { await supabase.auth.signOut(); renderLogin(); });
+  document.querySelectorAll("[data-admin-tab]").forEach(tab => tab.addEventListener("click", () => {
+    const target = tab.dataset.adminTab;
+    document.querySelectorAll("[data-admin-tab]").forEach(item => {
+      const active = item === tab;
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-selected", String(active));
+    });
+    document.querySelectorAll("[data-admin-panel]").forEach(panel => {
+      const active = panel.dataset.adminPanel === target;
+      panel.classList.toggle("is-active", active);
+      panel.hidden = !active;
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }));
+  document.querySelectorAll("[data-admin-panel]").forEach(panel => { panel.hidden = panel.dataset.adminPanel !== "guests"; });
+
   document.querySelector("#add-guest").addEventListener("click", addGuestFlow);
   document.querySelector("#add-gift").addEventListener("click", () => editGiftFlow());
   document.querySelectorAll("[data-edit-gift]").forEach(b => b.addEventListener("click", () => editGiftFlow(gifts.find(g => g.id === b.dataset.editGift))));
