@@ -539,7 +539,6 @@ async function loadAdmin() {
         <button type="button" class="admin-tab" data-admin-tab="gifts"><span>🎁</span> Regalos</button>
         <button type="button" class="admin-tab" data-admin-tab="reservations"><span>▣</span> Reservas <small>${giftReservations.length}</small></button>
       </nav>
-      <div class="admin-tab-panel is-active" data-admin-panel="guests">
       <div class="stats">
         <button class="stat" type="button" data-filter="confirmado"><strong>${confirmadosPersonas}</strong><span>Confirmados</span></button>
         <button class="stat" type="button" data-filter="pendiente"><strong>${pendientesPersonas}</strong><span>Pendientes</span></button>
@@ -612,6 +611,8 @@ async function loadAdmin() {
   document.querySelector("#export-attendance").addEventListener("click", exportAttendanceCsv);
   document.querySelector("#search").addEventListener("input", renderGuestRows);
   document.querySelectorAll("[data-filter]").forEach(card => card.addEventListener("click", () => {
+    const guestsTab = document.querySelector('[data-admin-tab="guests"]');
+    if (guestsTab && !guestsTab.classList.contains("is-active")) guestsTab.click();
     const filter = card.dataset.filter;
     window.__matiasGuestFilter = filter === "all" ? "all" : (window.__matiasGuestFilter === filter ? "all" : filter);
     document.querySelectorAll("[data-filter]").forEach(item => item.classList.toggle("active", item.dataset.filter === window.__matiasGuestFilter));
@@ -1212,4 +1213,35 @@ async function route() {
   }
 }
 window.addEventListener("hashchange", route);
-route().catch(error => setError("Ocurrió un error inesperado. " + error.message));
+route().catch(error => setError("Ocurrió un error inesperado. " + error.message))      <div class="stats">
+        <button class="stat" type="button" data-filter="confirmado"><strong>${confirmadosPersonas}</strong><span>Confirmados</span></button>
+        <button class="stat" type="button" data-filter="pendiente"><strong>${pendientesPersonas}</strong><span>Pendientes</span></button>
+        <button class="stat" type="button" data-filter="no_asiste"><strong>${noAsistenPersonas}</strong><span>No asistirán</span></button>
+        <button class="stat" type="button" data-filter="all"><strong>${totalPersonas}</strong><span>Total de personas</span></button>
+        <button class="stat" type="button" data-filter="enviado"><strong>${enviados}</strong><span>WhatsApp enviados</span></button>
+        <button class="stat" type="button" data-filter="envio_pendiente"><strong>${pendientesEnvio}</strong><span>Listos por enviar</span></button>
+        <button class="stat" type="button" data-filter="sin_telefono"><strong>${sinTelefono}</strong><span>Sin teléfono</span></button>
+      </div>
+      <section class="attendance-summary" aria-label="Resumen de asistencia">
+        <div class="attendance-heading">
+          <div><h3>Resumen de asistencia</h3><p>Estado actualizado de todas las personas invitadas</p></div>
+          <strong>${porcentajeConfirmado}% confirmados</strong>
+        </div>
+        <div class="attendance-bar" role="img" aria-label="${confirmadosPersonas} confirmados, ${pendientesPersonas} pendientes y ${noAsistenPersonas} no asistirán">
+          <span class="bar-confirmed" style="width:${porcentajeConfirmado}%"></span>
+          <span class="bar-pending" style="width:${porcentajePendiente}%"></span>
+          <span class="bar-absent" style="width:${porcentajeNoAsiste}%"></span>
+        </div>
+        <div class="attendance-legend">
+          <div><span class="legend-dot confirmed-dot"></span><strong>${confirmadosPersonas}</strong><small>Confirmados</small></div>
+          <div><span class="legend-dot pending-dot"></span><strong>${pendientesPersonas}</strong><small>Pendientes</small></div>
+          <div><span class="legend-dot absent-dot"></span><strong>${noAsistenPersonas}</strong><small>No asistirán</small></div>
+          <div><span class="legend-dot total-dot"></span><strong>${totalPersonas}</strong><small>Total personas</small></div>
+        </div>
+        <div class="send-summary">
+          <span><strong>${enviados}</strong> invitaciones enviadas</span>
+          <span><strong>${pendientesEnvio}</strong> listas por enviar</span>
+          <span><strong>${sinTelefono}</strong> sin teléfono</span>
+        </div>
+      </section>
+;
