@@ -162,7 +162,7 @@ async function loadGiftCatalog() {
         ${selected.length ? `<div class="gift-selected-list">${selected.map(g => { const photo = Array.isArray(g.image_urls) && g.image_urls.length ? g.image_urls[0] : g.image_url; return `<div class="gift-selected-item"><div class="gift-selected-thumb">${photo ? `<img src="${escapeHtml(photo)}" alt="" loading="lazy">` : '<span aria-hidden="true">🧸</span>'}</div><span class="gift-selected-name">${escapeHtml(sentenceCaseName(g.nombre))}</span><button class="gift-selected-remove" type="button" data-cancel-gift-id="${escapeHtml(g.id)}" data-gift-name="${escapeHtml(g.nombre)}" aria-label="Quitar ${escapeHtml(g.nombre)} de mis detalles" title="Quitar este detalle">×</button></div>`; }).join("")}</div>` : '<p class="muted">Aún no has elegido un detalle. Puedes escoger el que más te guste.</p>'}
       </div>
       <div class="gift-catalog-grid">
-        ${gifts.map(g => {
+        ${gifts.map((g, index) => {
           const available = Number(g.disponibles || 0);
           const total = Number(g.cantidad_total || 0);
           const reserved = Number(g.reservados || 0);
@@ -182,7 +182,7 @@ async function loadGiftCatalog() {
               ${status ? `<span class="gift-status ${soldOut || mine ? "reserved" : "available"}">${status}</span>` : ""}
             </div>
             <div class="gift-card-body">
-              <h3>${escapeHtml(sentenceCaseName(g.nombre))}</h3>
+              <h3>${index + 1}. ${escapeHtml(sentenceCaseName(g.nombre))}</h3>
               <p class="gift-reference-note">Imagen de inspiración. Puedes regalar algo parecido si lo prefieres.</p>
               ${g.descripcion && !/^cantidad\s+sugerida\s*:\s*\d+\s*$/i.test(String(g.descripcion).trim()) ? `<p>${escapeHtml(g.descripcion)}</p>` : ""}
                
