@@ -236,8 +236,13 @@ async function loadGiftCatalog() {
     const image = box.querySelector(".gift-carousel-image");
     const src = state.photos[state.index];
     if (image.dataset.currentSrc !== src) {
-      image.dataset.currentSrc = src;
-      image.src = src;
+      image.classList.add("is-changing");
+      window.setTimeout(() => {
+        if (!image.isConnected) return;
+        image.dataset.currentSrc = src;
+        image.src = src;
+        window.requestAnimationFrame(() => image.classList.remove("is-changing"));
+      }, 110);
     }
     const count = box.querySelector(".gift-carousel-count");
     if (count) count.textContent = (state.index + 1) + " / " + state.photos.length;
