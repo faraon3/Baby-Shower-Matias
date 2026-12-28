@@ -977,14 +977,22 @@ async function addFamilyMember(invitationId) {
   if (value === null) return;
   const name = removeEmojis(value);
   if (!name) return alert("Escribe el nombre del integrante.");
-  const { error } = await supabase.from("invitados").insert({
+  const { data, error } = await supabase.from("invitados").insert({
     invitacion_id: invitationId,
     nombre: name,
     estado: "pendiente",
     relacion: "acompañante"
-  });
+  }).select("id,invitacion_id,nombre,estado,relacion").single();
   if (error) return alert("No se pudo agregar el integrante: " + error.message);
-  await loadAdmin();
+  // Actualizar solo la lista local: no recargar el panel ni perder el grupo abierto.
+  window.__matiasAdmin.guests.push(data);
+  renderGuestRows();
+  const details = document.querySelector('[data-group-details="' + CSS.escape(String(invitationId)) + '"]');
+  if (details) {
+    details.hidden = false;
+    const toggle = document.querySelector('[data-toggle-group="' + CSS.escape(String(invitationId)) + '"]');
+    if (toggle) toggle.textContent = "Integrantes ▴";
+  }
 }
 async function removeGuest(guestId) {
   const guest = window.__matiasAdmin?.guests.find(item => String(item.id) === String(guestId));
