@@ -1822,3 +1822,50 @@ body{
   .gift-confirm-overlay,.gift-confirm-dialog{animation:none!important}
   .gift-confirm-actions button{transition:none!important}
 }
+
+
+/* Ajuste compacto y equilibrado de la tabla de invitaciones (6 columnas) */
+.panel-card:has(#guest-rows) {
+  width: min(100%, 1180px) !important;
+  max-width: 1180px !important;
+}
+.panel-card .table-wrap:has(#guest-rows) {
+  width: 100%;
+  overflow-x: auto;
+}
+.panel-card .table-wrap:has(#guest-rows) table {
+  width: 100%;
+  min-width: 900px !important;
+  table-layout: fixed;
+}
+.panel-card .table-wrap:has(#guest-rows) th,
+.panel-card .table-wrap:has(#guest-rows) td {
+  padding: 7px 10px !important;
+  vertical-align: middle;
+}
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(1),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(1) { width: 23% !important; }
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(2),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(2) { width: 8% !important; text-align:center; }
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(3),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(3) { width: 22% !important; text-align:center; }
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(4),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(4) { width: 15% !important; }
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(5),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(5) { width: 15% !important; }
+.panel-card .table-wrap:has(#guest-rows) th:nth-child(6),
+.panel-card .table-wrap:has(#guest-rows) td:nth-child(6) { width: 17% !important; }
+#guest-rows .family-summary td { padding-top: 6px !important; padding-bottom: 6px !important; }
+#guest-rows .family-summary .group-count { margin-top: 2px; font-size: .68rem; line-height: 1.2; }
+#guest-rows .family-summary .status { padding: 4px 8px; font-size: .68rem; }
+#guest-rows .family-summary td:nth-child(4) .small-btn,
+#guest-rows .family-summary td:nth-child(5) .small-btn,
+#guest-rows .family-summary td:last-child .small-btn { min-height: 27px; padding: 5px 8px; }
+#guest-rows .family-summary td:nth-child(5) .row-actions { margin-top: 3px; gap: 4px; }
+#guest-rows .invitation-manage-actions { display:flex; align-items:center; justify-content:flex-start; gap:6px; flex-wrap:nowrap; }
+#guest-rows .invitation-manage-actions .manage-btn,
+#guest-rows .invitation-manage-actions .invitation-delete-btn { white-space:nowrap; }
+@media (max-width: 700px) {
+  .panel-card:has(#guest-rows) { width:100% !important; }
+  .panel-card .table-wrap:has(#guest-rows) table { min-width:900px !important; }
+}
