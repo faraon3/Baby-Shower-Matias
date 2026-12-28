@@ -46,6 +46,7 @@ const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, c => ({
   "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
 }[c]));
 const titleCaseName = (value = "") => String(value).trim().toLocaleLowerCase("es-CO").replace(/(^|[\s-])([\p{L}])/gu, (_, separator, letter) => separator + letter.toLocaleUpperCase("es-CO"));
+const sentenceCaseName = (value = "") => { const text = String(value).trim().toLocaleLowerCase("es-CO"); return text ? text.charAt(0).toLocaleUpperCase("es-CO") + text.slice(1) : ""; };
 
 const prettyDate = value => value ? new Date(value + "T12:00:00").toLocaleDateString("es-CO", {
   weekday:"long", day:"numeric", month:"long", year:"numeric"
@@ -158,7 +159,7 @@ async function loadGiftCatalog() {
       </div>
       <div class="gift-my-selections">
         <h3>Tu detalle para Matias</h3>
-        ${selected.length ? `<div class="gift-selected-list">${selected.map(g => { const photo = Array.isArray(g.image_urls) && g.image_urls.length ? g.image_urls[0] : g.image_url; return `<div class="gift-selected-item"><div class="gift-selected-thumb">${photo ? `<img src="${escapeHtml(photo)}" alt="" loading="lazy">` : '<span aria-hidden="true">🧸</span>'}</div><span class="gift-selected-name">${escapeHtml(g.nombre)}</span><button class="gift-selected-remove" type="button" data-cancel-gift-id="${escapeHtml(g.id)}" data-gift-name="${escapeHtml(g.nombre)}" aria-label="Quitar ${escapeHtml(g.nombre)} de mis detalles" title="Quitar este detalle">×</button></div>`; }).join("")}</div>` : '<p class="muted">Aún no has elegido un detalle. Puedes escoger el que más te guste.</p>'}
+        ${selected.length ? `<div class="gift-selected-list">${selected.map(g => { const photo = Array.isArray(g.image_urls) && g.image_urls.length ? g.image_urls[0] : g.image_url; return `<div class="gift-selected-item"><div class="gift-selected-thumb">${photo ? `<img src="${escapeHtml(photo)}" alt="" loading="lazy">` : '<span aria-hidden="true">🧸</span>'}</div><span class="gift-selected-name">${escapeHtml(sentenceCaseName(g.nombre))}</span><button class="gift-selected-remove" type="button" data-cancel-gift-id="${escapeHtml(g.id)}" data-gift-name="${escapeHtml(g.nombre)}" aria-label="Quitar ${escapeHtml(g.nombre)} de mis detalles" title="Quitar este detalle">×</button></div>`; }).join("")}</div>` : '<p class="muted">Aún no has elegido un detalle. Puedes escoger el que más te guste.</p>'}
       </div>
       <div class="gift-catalog-grid">
         ${gifts.map(g => {
@@ -176,12 +177,12 @@ async function loadGiftCatalog() {
           <article class="gift-card ${soldOut ? "is-reserved" : ""}">
             <div class="gift-image-wrap gift-carousel" data-gift-carousel="${escapeHtml(g.id)}">
               ${(() => { const photos = Array.isArray(g.image_urls) && g.image_urls.length ? g.image_urls : (g.image_url ? [g.image_url] : []); return photos.length ? `
-                <img class="gift-carousel-image" src="${escapeHtml(photos[0])}" alt="${escapeHtml(g.nombre)}" loading="lazy" decoding="async" fetchpriority="low">
+                <img class="gift-carousel-image" src="${escapeHtml(photos[0])}" alt="${escapeHtml(sentenceCaseName(g.nombre))}" loading="lazy" decoding="async" fetchpriority="low">
                 ${photos.length > 1 ? `<button class="gift-carousel-arrow prev" type="button" data-carousel-prev aria-label="Imagen anterior">‹</button><button class="gift-carousel-arrow next" type="button" data-carousel-next aria-label="Imagen siguiente">›</button><div class="gift-carousel-count">1 / ${photos.length}</div><div class="gift-carousel-dots">${photos.map((_,i) => `<button type="button" data-carousel-dot="${i}" class="${i===0?"active":""}" aria-label="Ver imagen ${i+1}"></button>`).join("")}</div>` : ""}` : '<div class="gift-image-placeholder" aria-hidden="true">🧸</div>'; })()}
               ${status ? `<span class="gift-status ${soldOut || mine ? "reserved" : "available"}">${status}</span>` : ""}
             </div>
             <div class="gift-card-body">
-              <h3>${escapeHtml(g.nombre)}</h3>
+              <h3>${escapeHtml(sentenceCaseName(g.nombre))}</h3>
               <p class="gift-reference-note">Imagen de inspiración. Puedes regalar algo parecido si lo prefieres.</p>
               ${g.descripcion && !/^cantidad\s+sugerida\s*:\s*\d+\s*$/i.test(String(g.descripcion).trim()) ? `<p>${escapeHtml(g.descripcion)}</p>` : ""}
                
@@ -478,7 +479,7 @@ async function loadAdmin() {
         <table><thead><tr><th>Nombre en la invitación</th><th>Integrantes</th><th>Asistencia</th><th>WhatsApp</th><th>Envío</th><th>Enlace</th><th>Gestionar</th></tr></thead><tbody id="guest-rows"></tbody></table>
       </div>
       <div class="toolbar"><h3>Regalos (${gifts.length})</h3><button class="primary" id="add-gift" type="button">＋ Agregar</button></div>
-      <div class="table-wrap gift-admin-wrap" id="gifts-table"><table class="gift-admin-table"><thead><tr><th>Foto</th><th>Nombre <small>(doble clic para editar)</small></th><th>Total</th><th>Reserv.</th><th>Disp.</th><th>Acciones</th></tr></thead><tbody>${gifts.map(g => { const total = Number(g.cantidad_total || 0); const reserved = giftReservations.filter(r => r.regalo_id === g.id).length; const imgs = g.image_urls?.length ? g.image_urls : (g.image_url ? [g.image_url] : []); return `<tr><td>${imgs[0] ? '<img class="admin-gift-thumb" src="' + escapeHtml(imgs[0]) + '" alt="">' : "🧸"}</td><td><span class="gift-name-edit" data-inline-gift-name="${g.id}" title="Doble clic para cambiar el nombre">${escapeHtml(titleCaseName(removeEmojis(g.nombre)))}</span><small>${escapeHtml(g.categoria || "")}</small></td><td>${total || "—"}</td><td>${reserved}</td><td>${total ? Math.max(0,total-reserved) : "—"}</td><td><div class="gift-row-actions"><button class="small-btn secondary" data-gift-photos="${g.id}" type="button">Fotos ${imgs.length ? "(" + imgs.length + ")" : ""}</button><button class="small-btn secondary" data-edit-gift="${g.id}" type="button">Más</button><button class="small-btn danger" data-delete-gift="${g.id}" type="button" ${reserved ? "disabled title='Tiene reservas'" : ""}>×</button></div></td></tr>`; }).join("")}</tbody></table></div>
+      <div class="table-wrap gift-admin-wrap" id="gifts-table"><table class="gift-admin-table"><thead><tr><th>Foto</th><th>Nombre <small>(doble clic para editar)</small></th><th>Total</th><th>Reserv.</th><th>Disp.</th><th>Acciones</th></tr></thead><tbody>${gifts.map(g => { const total = Number(g.cantidad_total || 0); const reserved = giftReservations.filter(r => r.regalo_id === g.id).length; const imgs = g.image_urls?.length ? g.image_urls : (g.image_url ? [g.image_url] : []); return `<tr><td>${imgs[0] ? '<img class="admin-gift-thumb" src="' + escapeHtml(imgs[0]) + '" alt="">' : "🧸"}</td><td><span class="gift-name-edit" data-inline-gift-name="${g.id}" title="Doble clic para cambiar el nombre">${escapeHtml(sentenceCaseName(removeEmojis(g.nombre)))}</span><small>${escapeHtml(g.categoria || "")}</small></td><td>${total || "—"}</td><td>${reserved}</td><td>${total ? Math.max(0,total-reserved) : "—"}</td><td><div class="gift-row-actions"><button class="small-btn secondary" data-gift-photos="${g.id}" type="button">Fotos ${imgs.length ? "(" + imgs.length + ")" : ""}</button><button class="small-btn secondary" data-edit-gift="${g.id}" type="button">Más</button><button class="small-btn danger" data-delete-gift="${g.id}" type="button" ${reserved ? "disabled title='Tiene reservas'" : ""}>×</button></div></td></tr>`; }).join("")}</tbody></table></div>
       <div id="gift-admin-feedback" aria-live="polite"></div>
       <div class="toolbar"><h3>Regalos reservados (${giftReservations.length})</h3></div>
       <div class="table-wrap" id="gift-reservations-table"><table><thead><tr><th>Regalo</th><th>Familia / invitación</th><th>Fecha de selección</th></tr></thead><tbody>${giftReservations.map(r => `<tr><td>${escapeHtml(r.regalo)}</td><td>${escapeHtml(r.invitacion)}</td><td>${r.fecha ? escapeHtml(new Date(r.fecha).toLocaleString("es-CO")) : "—"}</td></tr>`).join("") || '<tr><td colspan="3">Todavía no hay regalos reservados.</td></tr>'}</tbody></table></div>
@@ -763,7 +764,7 @@ function renderGuestRows() {
     const details = members.map(g => {
       const stateLabel = g.estado === "confirmado" ? "Confirmado" : g.estado === "no_asiste" ? "No asiste" : "Pendiente";
       return `<div class="family-member">
-        <span class="family-member-name">${escapeHtml(titleCaseName(removeEmojis(g.nombre)))}</span>
+        <span class="family-member-name">${escapeHtml(sentenceCaseName(removeEmojis(g.nombre)))}</span>
         <span class="member-state">${stateLabel}</span>
         <div class="row-actions">
           <button class="small-btn icon-btn state-confirmado ${g.estado === "confirmado" ? "is-active" : ""}" title="Confirmar" aria-label="Confirmar" data-id="${g.id}" data-state="confirmado">✓</button>
