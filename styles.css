@@ -1869,3 +1869,8 @@ body{
   .panel-card:has(#guest-rows) { width:100% !important; }
   .panel-card .table-wrap:has(#guest-rows) table { min-width:900px !important; }
 }
+/* Estados de asistencia: verde confirmado, amarillo pendiente/parcial, rojo no asiste */
+#guest-rows .family-summary .status.confirmado { background:#e9f4ed !important; color:#34765a !important; }
+#guest-rows .family-summary .status.pendiente,
+#guest-rows .family-summary .status.parcial { background:#fff4dc !important; color:#8a5a00 !important; }
+#guest-rows .family-summary .status.no_asiste { background:#faeeee !important; color:#a44848 !important; }
