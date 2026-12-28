@@ -567,7 +567,7 @@ async function loadAdmin() {
       </section>
       <div class="toolbar"><h3>Personas invitadas</h3><div class="admin-toolbar-actions"><button class="secondary" id="export-attendance" type="button">Descargar informe CSV</button><button class="primary" id="add-guest" type="button">＋ Agregar invitado</button><input id="search" type="search" placeholder="Buscar persona o familia…"></div></div>
       <div class="table-wrap">
-        <table><thead><tr><th>Nombre en la invitación</th><th>Integrantes</th><th>Asistencia</th><th>WhatsApp</th><th>Envío</th><th>Enlace</th><th>Gestionar</th></tr></thead><tbody id="guest-rows"></tbody></table>
+        <table><thead><tr><th>Nombre en la invitación</th><th>Integrantes</th><th>Asistencia</th><th>WhatsApp</th><th>Envío</th><th>Gestionar</th></tr></thead><tbody id="guest-rows"></tbody></table>
       </div>
       <div class="toolbar"><h3>Regalos (${gifts.length})</h3><button class="primary" id="add-gift" type="button">＋ Agregar</button></div>
       <div class="table-wrap gift-admin-wrap" id="gifts-table"><table class="gift-admin-table"><thead><tr><th>Foto</th><th>Nombre <small>(doble clic para editar)</small></th><th>Total</th><th>Reserv.</th><th>Disp.</th><th>Acciones</th></tr></thead><tbody>${gifts.map(g => { const total = Number(g.cantidad_total || 0); const reserved = giftReservations.filter(r => r.regalo_id === g.id).length; const imgs = g.image_urls?.length ? g.image_urls : (g.image_url ? [g.image_url] : []); return `<tr><td>${imgs[0] ? '<img class="admin-gift-thumb" src="' + escapeHtml(imgs[0]) + '" alt="">' : "🧸"}</td><td><span class="gift-name-edit" data-inline-gift-name="${g.id}" title="Doble clic para cambiar el nombre">${escapeHtml(sentenceCaseName(removeEmojis(g.nombre)))}</span><small>${escapeHtml(g.categoria || "")}</small></td><td>${total || "—"}</td><td>${reserved}</td><td>${total ? Math.max(0,total-reserved) : "—"}</td><td><div class="gift-row-actions"><button class="small-btn secondary" data-gift-photos="${g.id}" type="button">Fotos ${imgs.length ? "(" + imgs.length + ")" : ""}</button><button class="small-btn secondary" data-edit-gift="${g.id}" type="button">Más</button><button class="small-btn danger" data-delete-gift="${g.id}" type="button" ${reserved ? "disabled title='Tiene reservas'" : ""}>×</button></div></td></tr>`; }).join("")}</tbody></table></div>
@@ -879,13 +879,12 @@ function renderGuestRows() {
       <td><span class="status ${statusClass}">${status}</span><small class="group-count">${attendanceDetail}</small></td>
       <td><button class="small-btn secondary" type="button" data-edit-phone="${inv.id || ""}">${inv.telefono_whatsapp ? escapeHtml(inv.telefono_whatsapp) : "＋ Añadir número"}</button></td>
       <td><span class="status ${inv.estado_envio === "enviado" ? "confirmado" : "pendiente"}">${inv.estado_envio === "enviado" ? "Enviado" : "Pendiente"}</span><div class="row-actions"><button class="small-btn secondary" type="button" data-whatsapp="${escapeHtml(inv.id || "")}" ${inv.codigo && inv.telefono_whatsapp ? "" : "disabled"}>WhatsApp</button>${inv.estado_envio === "enviado" ? "" : `<button class="small-btn secondary" type="button" data-mark-sent="${escapeHtml(inv.id || "")}" ${inv.telefono_whatsapp ? "" : "disabled"}>Marcar</button>`}</div></td>
-      <td><button class="small-btn secondary icon-btn" title="Copiar enlace" aria-label="Copiar enlace" data-copy-invite="${codeAttr}" ${inv.codigo ? "" : "disabled"}>🔗</button></td>
       <td><div class="invitation-manage-actions">
         <button class="small-btn secondary manage-btn" type="button" data-toggle-group="${escapeHtml(key)}">Integrantes ▾</button>
         <button class="small-btn danger invitation-delete-btn" type="button" data-delete-invitation="${escapeHtml(inv.id || "")}" title="Eliminar toda esta invitación">Eliminar</button>
       </div></td>
     </tr>
-    <tr class="family-details" data-group-details="${escapeHtml(key)}" hidden><td colspan="7"><div class="family-details-inner"><strong>Integrantes de ${escapeHtml(removeEmojis(label))} (${members.length})</strong>${details}<button class="small-btn secondary" type="button" data-add-member="${escapeHtml(inv.id || "")}">＋ Agregar integrante</button></div></td></tr>`;
+    <tr class="family-details" data-group-details="${escapeHtml(key)}" hidden><td colspan="6"><div class="family-details-inner"><strong>Integrantes de ${escapeHtml(removeEmojis(label))} (${members.length})</strong>${details}<button class="small-btn secondary" type="button" data-add-member="${escapeHtml(inv.id || "")}">＋ Agregar integrante</button></div></td></tr>`;
   }).join("");
 
   document.querySelectorAll("[data-id][data-state]").forEach(button =>
