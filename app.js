@@ -211,6 +211,24 @@ async function loadGiftCatalog() {
     img.decoding = "async";
     img.src = src;
   };
+  // Avance automático, foto por foto, con pausa al interactuar con la tarjeta.
+  const carouselTimers = [];
+  catalogGrid?.querySelectorAll("[data-gift-carousel]").forEach(box => {
+    const state = carouselState.get(String(box.dataset.giftCarousel));
+    if (!state || state.photos.length < 2) return;
+    let paused = false;
+    box.addEventListener("mouseenter", () => { paused = true; });
+    box.addEventListener("mouseleave", () => { paused = false; });
+    box.addEventListener("focusin", () => { paused = true; });
+    box.addEventListener("focusout", () => { paused = false; });
+    box.addEventListener("touchstart", () => { paused = true; }, { passive: true });
+    box.addEventListener("touchend", () => { window.setTimeout(() => { paused = false; }, 1800); }, { passive: true });
+    const timer = window.setInterval(() => {
+      if (!box.isConnected) { window.clearInterval(timer); return; }
+      if (!paused) showCarousel(box, state.index + 1);
+    }, 4200);
+    carouselTimers.push(timer);
+  });
   const showCarousel = (box, next) => {
     const state = carouselState.get(String(box.dataset.giftCarousel));
     if (!state) return;
@@ -306,10 +324,13 @@ async function reserveGift(giftId, button) {
     if (feedback) feedback.innerHTML = '<div class="error">' + escapeHtml(data?.mensaje || error?.message || "No fue posible reservar el regalo.") + '</div>';
     return;
   }
-  await loadGiftCatalog();
+  const selectedCard = button.closest(".gift-card");
+  selectedCard?.classList.add("gift-just-selected");
+  button.textContent = "¡Detalle elegido! ♡";
+  launchGiftCelebration();
   const feedback = document.querySelector("#gift-feedback");
   if (feedback) feedback.innerHTML = '<div class="gift-celebration-message"><span aria-hidden="true">♡ ✦ 🧸 ✦ ♡</span><strong>¡Qué bonito detalle!</strong><span>' + escapeHtml(data.regalo || "Tu detalle") + ' será parte de esta dulce celebración.</span></div>';
-  launchGiftCelebration();
+  window.setTimeout(() => loadGiftCatalog(), 850);
 }
 
 function startEventCountdown() {
