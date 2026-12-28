@@ -153,7 +153,7 @@ async function loadGiftCatalog() {
         <div class="bear-mark" aria-hidden="true">🧸</div>
         <p class="section-kicker">BABY SHOWER DE MATÍAS</p>
         <h2>Detalles para Matias</h2>
-        <p class="muted">Preparamos algunas ideas con mucho cariño. Si deseas, puedes elegir el detalle que te gustaría regalarle a Matias.</p>
+        <p class="muted">Preparamos algunas ideas con mucho cariño.</p>
         <div class="gift-note"><span class="gift-note-heart" aria-hidden="true">♡</span><p>Si deseas regalarle algo diferente a Matias, puedes traerlo con mucho cariño. ¡Lo más bonito es compartir este día contigo! 💙</p></div>
         <a class="button secondary" href="./?codigo=${encodeURIComponent(code)}">Volver a mi invitación</a>
       </div>
