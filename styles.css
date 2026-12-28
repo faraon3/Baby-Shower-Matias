@@ -1886,3 +1886,30 @@ body{
 .whatsapp-send-btn { width:38px; min-width:38px; height:34px; padding:4px !important; display:inline-flex; align-items:center; justify-content:center; }
 .whatsapp-row-icon { width:25px; height:25px; display:block; }
 .whatsapp-send-btn:disabled { opacity:.45; }
+
+
+/* Más ancho y filas más compactas en el panel de invitaciones */
+.panel-card:has(#guest-rows) {
+  width: min(100%, 1320px) !important;
+  max-width: 1320px !important;
+}
+.panel-card .table-wrap:has(#guest-rows) table {
+  min-width: 980px !important;
+}
+.panel-card .table-wrap:has(#guest-rows) th,
+.panel-card .table-wrap:has(#guest-rows) td {
+  padding: 4px 8px !important;
+  line-height: 1.2;
+}
+#guest-rows .family-summary td { padding-top: 4px !important; padding-bottom: 4px !important; }
+#guest-rows .family-summary .group-count { margin-top: 1px; font-size: .64rem; line-height: 1.15; }
+#guest-rows .family-summary .status { padding: 3px 7px; font-size: .64rem; line-height: 1.15; }
+#guest-rows .family-summary .whatsapp-send-btn { width:32px; min-width:32px; height:29px; padding:2px !important; }
+#guest-rows .family-summary .whatsapp-row-icon { width:22px; height:22px; }
+#guest-rows .family-summary td:nth-child(5) .row-actions { margin-top: 2px; gap: 3px; }
+#guest-rows .family-summary td:nth-child(5) .small-btn,
+#guest-rows .family-summary td:last-child .small-btn { min-height:24px; padding:3px 7px !important; font-size:.64rem; }
+@media (max-width: 700px) {
+  .panel-card:has(#guest-rows) { width:100% !important; max-width:100% !important; }
+  .panel-card .table-wrap:has(#guest-rows) table { min-width:980px !important; }
+}
